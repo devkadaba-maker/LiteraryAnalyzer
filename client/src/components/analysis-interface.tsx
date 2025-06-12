@@ -33,7 +33,7 @@ export default function AnalysisInterface() {
   const { toast } = useToast();
 
   const { data: currentAnalysis, isLoading: analysisLoading } = useQuery<Analysis>({
-    queryKey: ["/api/analyses", currentAnalysisId],
+    queryKey: [`/api/analyses/${currentAnalysisId}`],
     enabled: !!currentAnalysisId,
   });
 
