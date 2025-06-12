@@ -104,32 +104,16 @@ export default function AnalysisInterface() {
     },
   });
 
-  const uploadPdfMutation = useMutation({
-    mutationFn: async (file: File) => {
-      const formData = new FormData();
-      formData.append('pdf', file);
-      if (customThemes.length > 0) {
-        formData.append('customThemes', JSON.stringify(customThemes));
-      }
-      
-      const response = await fetch('/api/upload-pdf', {
-        method: 'POST',
-        body: formData,
-      });
-      
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.message || 'Failed to upload PDF');
-      }
-      
+  const analyzeBookMutation = useMutation({
+    mutationFn: async (data: { title: string; author: string; sourceText: string; customThemes?: string[] }) => {
+      const response = await apiRequest("POST", "/api/analyze-book", data);
       return response.json();
     },
     onSuccess: (analysis: Analysis) => {
       setCurrentAnalysisId(analysis.id);
-      setSelectedFile(null);
       queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
       toast({
-        title: "PDF Analysis Complete",
+        title: "Book Analysis Complete",
         description: "Your book analysis has been generated successfully.",
       });
       
@@ -143,8 +127,8 @@ export default function AnalysisInterface() {
     },
     onError: (error: Error) => {
       toast({
-        title: "PDF Analysis Failed",
-        description: error.message || "Failed to analyze the PDF. Please try again.",
+        title: "Book Analysis Failed",
+        description: error.message || "Failed to analyze the book text. Please try again.",
         variant: "destructive",
       });
     },
@@ -256,14 +240,18 @@ export default function AnalysisInterface() {
             </div>
 
             <Tabs defaultValue="text" className="w-full">
-              <TabsList className="grid w-full grid-cols-2 mb-8">
+              <TabsList className="grid w-full grid-cols-3 mb-8">
                 <TabsTrigger value="text" className="flex items-center gap-2">
                   <Edit className="h-4 w-4" />
-                  Direct Text Input
+                  Short Text
+                </TabsTrigger>
+                <TabsTrigger value="book" className="flex items-center gap-2">
+                  <BookOpen className="h-4 w-4" />
+                  Book Text
                 </TabsTrigger>
                 <TabsTrigger value="search" className="flex items-center gap-2">
                   <Search className="h-4 w-4" />
-                  Search Books/Poems
+                  Search Poems
                 </TabsTrigger>
               </TabsList>
 
@@ -310,6 +298,86 @@ export default function AnalysisInterface() {
                     />
                   </div>
                 </div>
+              </TabsContent>
+
+              <TabsContent value="book" className="space-y-6">
+                <div>
+                  <Label htmlFor="bookText" className="text-sm font-semibold text-primary mb-2">
+                    Book Text or Long Literary Work
+                  </Label>
+                  <Textarea
+                    id="bookText"
+                    placeholder="Paste a chapter, section, or substantial excerpt from a book for comprehensive analysis. The first 15,000 characters will be analyzed..."
+                    className="h-64 font-garamond text-base leading-relaxed resize-none"
+                    value={formData.sourceText}
+                    onChange={(e) =>
+                      setFormData({ ...formData, sourceText: e.target.value })
+                    }
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Recommended: 500-15,000 characters for comprehensive book analysis
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="bookTitle" className="text-sm font-semibold text-primary mb-2">
+                      Book Title
+                    </Label>
+                    <Input
+                      id="bookTitle"
+                      placeholder="e.g., Pride and Prejudice"
+                      value={formData.title}
+                      onChange={(e) =>
+                        setFormData({ ...formData, title: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="bookAuthor" className="text-sm font-semibold text-primary mb-2">
+                      Author
+                    </Label>
+                    <Input
+                      id="bookAuthor"
+                      placeholder="e.g., Jane Austen"
+                      value={formData.author}
+                      onChange={(e) =>
+                        setFormData({ ...formData, author: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+                <Button 
+                  onClick={() => {
+                    if (!formData.sourceText.trim()) {
+                      toast({
+                        title: "Text Required",
+                        description: "Please paste some book text to analyze.",
+                        variant: "destructive",
+                      });
+                      return;
+                    }
+                    analyzeBookMutation.mutate({
+                      title: formData.title,
+                      author: formData.author,
+                      sourceText: formData.sourceText,
+                      customThemes: customThemes.length > 0 ? customThemes : undefined
+                    });
+                  }}
+                  disabled={analyzeBookMutation.isPending}
+                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                >
+                  {analyzeBookMutation.isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      Analyzing Book Text...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="w-4 h-4 mr-2" />
+                      Analyze Book Text
+                    </>
+                  )}
+                </Button>
               </TabsContent>
 
               <TabsContent value="search" className="space-y-6">

@@ -3,9 +3,6 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { analyzeRequestSchema, themeSchema, type Theme } from "@shared/schema";
 import Groq from "groq-sdk";
-import multer from "multer";
-const pdfParse = require("pdf-parse");
-
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY || "",
 });
@@ -18,21 +15,6 @@ const THEME_COLORS = [
   "from-indigo-500 to-purple-500",
   "from-pink-500 to-rose-500",
 ];
-
-// Configure multer for file uploads
-const upload = multer({
-  storage: multer.memoryStorage(),
-  limits: {
-    fileSize: 10 * 1024 * 1024, // 10MB limit
-  },
-  fileFilter: (req, file, cb) => {
-    if (file.mimetype === 'application/pdf') {
-      cb(null, true);
-    } else {
-      cb(new Error('Only PDF files are allowed'));
-    }
-  },
-});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Analyze text endpoint
@@ -117,49 +99,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Upload and analyze PDF endpoint
-  app.post("/api/upload-pdf", upload.single('pdf'), async (req, res) => {
+  // Analyze long text/book content
+  app.post("/api/analyze-book", async (req, res) => {
     try {
-      if (!req.file) {
-        return res.status(400).json({ message: "PDF file is required" });
-      }
-
-      console.log("Processing PDF file:", req.file.originalname);
+      const { title, author, sourceText, customThemes } = req.body;
       
-      // Extract text from PDF
-      const pdfData = await pdfParse(req.file.buffer);
-      const extractedText = pdfData.text.trim();
-      
-      if (extractedText.length < 100) {
+      if (!sourceText || sourceText.trim().length < 100) {
         return res.status(400).json({ 
-          message: "PDF contains insufficient text for analysis" 
+          message: "Book text must be at least 100 characters for meaningful analysis" 
         });
       }
 
-      // Limit text size for analysis (first 10,000 characters)
-      const textForAnalysis = extractedText.substring(0, 10000);
+      // Limit text size for analysis (first 15,000 characters for books)
+      const textForAnalysis = sourceText.substring(0, 15000);
       
-      console.log("Extracted text length:", extractedText.length, "characters");
-      console.log("Text for analysis length:", textForAnalysis.length, "characters");
-
-      // Parse custom themes if provided
-      const customThemes = req.body.customThemes ? 
-        JSON.parse(req.body.customThemes) : undefined;
-
       const themes = await analyzeTextWithGroq(textForAnalysis, customThemes);
       
       const analysis = await storage.createAnalysis({
-        title: req.file.originalname.replace('.pdf', ''),
-        author: null,
+        title: title || "Book Analysis",
+        author: author || null,
         sourceText: textForAnalysis,
         themes
       });
 
       res.json(analysis);
     } catch (error) {
-      console.error("PDF analysis error:", error);
+      console.error("Book analysis error:", error);
       res.status(500).json({ 
-        message: error instanceof Error ? error.message : "Failed to analyze PDF" 
+        message: error instanceof Error ? error.message : "Failed to analyze book text" 
       });
     }
   });
