@@ -41,6 +41,7 @@ export const analyzeRequestSchema = z.object({
   title: z.string().optional(),
   author: z.string().optional(),
   sourceText: z.string().min(50, "Text must be at least 50 characters long"),
+  customThemes: z.array(z.string()).optional(),
 });
 
 export type InsertAnalysis = z.infer<typeof insertAnalysisSchema>;

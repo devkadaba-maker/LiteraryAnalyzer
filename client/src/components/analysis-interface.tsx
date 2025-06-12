@@ -30,6 +30,8 @@ export default function AnalysisInterface() {
   const [isSearching, setIsSearching] = useState(false);
   const [selectedPoem, setSelectedPoem] = useState<Poem | null>(null);
   const [currentAnalysisId, setCurrentAnalysisId] = useState<number | null>(null);
+  const [customThemes, setCustomThemes] = useState<string[]>([]);
+  const [newTheme, setNewTheme] = useState("");
   const { toast } = useToast();
 
   const { data: currentAnalysis, isLoading: analysisLoading } = useQuery<Analysis>({
@@ -101,6 +103,17 @@ export default function AnalysisInterface() {
     },
   });
 
+  const addCustomTheme = () => {
+    if (newTheme.trim() && !customThemes.includes(newTheme.trim())) {
+      setCustomThemes([...customThemes, newTheme.trim()]);
+      setNewTheme("");
+    }
+  };
+
+  const removeCustomTheme = (themeToRemove: string) => {
+    setCustomThemes(customThemes.filter(theme => theme !== themeToRemove));
+  };
+
   const handleSubmit = () => {
     if (!formData.sourceText.trim()) {
       toast({
@@ -124,6 +137,7 @@ export default function AnalysisInterface() {
       title: formData.title || undefined,
       author: formData.author || undefined,
       sourceText: formData.sourceText,
+      customThemes: customThemes.length > 0 ? customThemes : undefined,
     });
   };
 

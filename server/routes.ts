@@ -144,7 +144,7 @@ Please respond with a JSON object containing an array of themes. Each theme shou
 - id: a unique string identifier
 - title: the theme name
 - description: a detailed description of the theme
-- quotes: an array of quotes from the text that support this theme, each with:
+- quotes: an array of exactly 3 quotes from the text that support this theme, each with:
   - text: the exact quote from the source text
   - context: explanation of how this quote supports the theme
   - lineNumbers: if applicable, the line numbers (optional)
@@ -163,9 +163,19 @@ Response format:
       "description": "Detailed theme description",
       "quotes": [
         {
-          "text": "Exact quote from text",
+          "text": "First exact quote from text",
           "context": "How this supports the theme",
           "lineNumbers": "Lines 1-2"
+        },
+        {
+          "text": "Second exact quote from text", 
+          "context": "How this supports the theme",
+          "lineNumbers": "Lines 3-4"
+        },
+        {
+          "text": "Third exact quote from text",
+          "context": "How this supports the theme", 
+          "lineNumbers": "Lines 5-6"
         }
       ],
       "techniques": [
