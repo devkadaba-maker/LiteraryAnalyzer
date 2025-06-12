@@ -3,6 +3,8 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { analyzeRequestSchema, themeSchema, type Theme } from "@shared/schema";
 import Groq from "groq-sdk";
+import multer from "multer";
+const pdfParse = require("pdf-parse");
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY || "",
@@ -16,6 +18,21 @@ const THEME_COLORS = [
   "from-indigo-500 to-purple-500",
   "from-pink-500 to-rose-500",
 ];
+
+// Configure multer for file uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 10 * 1024 * 1024, // 10MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF files are allowed'));
+    }
+  },
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Analyze text endpoint
@@ -96,6 +113,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Poem analysis error:", error);
       res.status(500).json({ 
         message: error instanceof Error ? error.message : "Failed to analyze poem" 
+      });
+    }
+  });
+
+  // Upload and analyze PDF endpoint
+  app.post("/api/upload-pdf", upload.single('pdf'), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "PDF file is required" });
+      }
+
+      console.log("Processing PDF file:", req.file.originalname);
+      
+      // Extract text from PDF
+      const pdfData = await pdfParse(req.file.buffer);
+      const extractedText = pdfData.text.trim();
+      
+      if (extractedText.length < 100) {
+        return res.status(400).json({ 
+          message: "PDF contains insufficient text for analysis" 
+        });
+      }
+
+      // Limit text size for analysis (first 10,000 characters)
+      const textForAnalysis = extractedText.substring(0, 10000);
+      
+      console.log("Extracted text length:", extractedText.length, "characters");
+      console.log("Text for analysis length:", textForAnalysis.length, "characters");
+
+      // Parse custom themes if provided
+      const customThemes = req.body.customThemes ? 
+        JSON.parse(req.body.customThemes) : undefined;
+
+      const themes = await analyzeTextWithGroq(textForAnalysis, customThemes);
+      
+      const analysis = await storage.createAnalysis({
+        title: req.file.originalname.replace('.pdf', ''),
+        author: null,
+        sourceText: textForAnalysis,
+        themes
+      });
+
+      res.json(analysis);
+    } catch (error) {
+      console.error("PDF analysis error:", error);
+      res.status(500).json({ 
+        message: error instanceof Error ? error.message : "Failed to analyze PDF" 
       });
     }
   });
@@ -211,7 +275,7 @@ async function searchPoetryDB(query: string): Promise<any[]> {
   try {
     let allResults: any[] = [];
     
-    // Direct title search
+    // Try exact title search
     try {
       const response = await fetch(`https://poetrydb.org/title/${encodeURIComponent(query)}`);
       if (response.ok) {
@@ -222,7 +286,7 @@ async function searchPoetryDB(query: string): Promise<any[]> {
       }
     } catch (e) {}
     
-    // Direct author search
+    // Try exact author search
     try {
       const response = await fetch(`https://poetrydb.org/author/${encodeURIComponent(query)}`);
       if (response.ok) {
@@ -233,46 +297,13 @@ async function searchPoetryDB(query: string): Promise<any[]> {
       }
     } catch (e) {}
     
-    // Search with proper capitalization
-    const capitalizedQuery = query.split(' ').map(word => 
-      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
-    ).join(' ');
-    
-    if (capitalizedQuery !== query) {
-      try {
-        const response = await fetch(`https://poetrydb.org/title/${encodeURIComponent(capitalizedQuery)}`);
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data)) {
-            allResults = [...allResults, ...data];
-          }
-        }
-      } catch (e) {}
-      
-      try {
-        const response = await fetch(`https://poetrydb.org/author/${encodeURIComponent(capitalizedQuery)}`);
-        if (response.ok) {
-          const data = await response.json();
-          if (Array.isArray(data)) {
-            allResults = [...allResults, ...data];
-          }
-        }
-      } catch (e) {}
-    }
-    
     // Remove duplicates based on title and author
     const uniqueResults = allResults.filter((poem, index, arr) => 
       arr.findIndex(p => p.title === poem.title && p.author === poem.author) === index
     );
     
-    // Filter results that contain the search query (case insensitive)
-    const filteredResults = uniqueResults.filter(poem => 
-      poem.title?.toLowerCase().includes(query.toLowerCase()) ||
-      poem.author?.toLowerCase().includes(query.toLowerCase())
-    );
-    
-    // Limit to first 10 results and ensure we have the required fields
-    return filteredResults.slice(0, 10).map(poem => ({
+    // Return results limited to 10
+    return uniqueResults.slice(0, 10).map(poem => ({
       title: poem.title || "Untitled",
       author: poem.author || "Unknown", 
       lines: poem.lines || [],

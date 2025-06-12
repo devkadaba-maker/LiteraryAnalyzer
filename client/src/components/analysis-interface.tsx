@@ -32,6 +32,7 @@ export default function AnalysisInterface() {
   const [currentAnalysisId, setCurrentAnalysisId] = useState<number | null>(null);
   const [customThemes, setCustomThemes] = useState<string[]>([]);
   const [newTheme, setNewTheme] = useState("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const { toast } = useToast();
 
   const { data: currentAnalysis, isLoading: analysisLoading } = useQuery<Analysis>({
@@ -98,6 +99,52 @@ export default function AnalysisInterface() {
       toast({
         title: "Analysis Failed",
         description: error.message || "Failed to analyze the poem. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const uploadPdfMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('pdf', file);
+      if (customThemes.length > 0) {
+        formData.append('customThemes', JSON.stringify(customThemes));
+      }
+      
+      const response = await fetch('/api/upload-pdf', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to upload PDF');
+      }
+      
+      return response.json();
+    },
+    onSuccess: (analysis: Analysis) => {
+      setCurrentAnalysisId(analysis.id);
+      setSelectedFile(null);
+      queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
+      toast({
+        title: "PDF Analysis Complete",
+        description: "Your book analysis has been generated successfully.",
+      });
+      
+      // Scroll to results
+      setTimeout(() => {
+        const element = document.getElementById("analysisResults");
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 100);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "PDF Analysis Failed",
+        description: error.message || "Failed to analyze the PDF. Please try again.",
         variant: "destructive",
       });
     },
