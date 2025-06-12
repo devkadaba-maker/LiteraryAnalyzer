@@ -22,8 +22,11 @@ export class MemStorage implements IStorage {
   async createAnalysis(insertAnalysis: InsertAnalysis): Promise<Analysis> {
     const id = this.currentId++;
     const analysis: Analysis = {
-      ...insertAnalysis,
       id,
+      title: insertAnalysis.title || null,
+      author: insertAnalysis.author || null,
+      sourceText: insertAnalysis.sourceText,
+      themes: insertAnalysis.themes,
       createdAt: new Date(),
     };
     this.analyses.set(id, analysis);
