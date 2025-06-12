@@ -6,11 +6,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Search, Edit, Sparkles } from "lucide-react";
+import { Loader2, Search, Edit, Sparkles, BookOpen } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ThemeCard from "./theme-card";
 import type { Analysis, AnalyzeRequest } from "@shared/schema";
+
+interface Poem {
+  title: string;
+  author: string;
+  lines: string[];
+  linecount: number;
+}
 
 export default function AnalysisInterface() {
   const [formData, setFormData] = useState({
@@ -18,6 +25,10 @@ export default function AnalysisInterface() {
     author: "",
     sourceText: "",
   });
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState<Poem[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [selectedPoem, setSelectedPoem] = useState<Poem | null>(null);
   const [currentAnalysisId, setCurrentAnalysisId] = useState<number | null>(null);
   const { toast } = useToast();
 
@@ -56,6 +67,40 @@ export default function AnalysisInterface() {
     },
   });
 
+  const analyzePoemMutation = useMutation({
+    mutationFn: async (poem: Poem) => {
+      const response = await apiRequest("POST", "/api/analyze-poem", {
+        title: poem.title,
+        author: poem.author,
+        lines: poem.lines,
+      });
+      return response.json();
+    },
+    onSuccess: (analysis: Analysis) => {
+      setCurrentAnalysisId(analysis.id);
+      queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
+      toast({
+        title: "Poem Analysis Complete",
+        description: "Your poem analysis has been generated successfully.",
+      });
+      
+      // Scroll to results
+      setTimeout(() => {
+        const element = document.getElementById("analysisResults");
+        if (element) {
+          element.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }, 100);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Analysis Failed",
+        description: error.message || "Failed to analyze the poem. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleSubmit = () => {
     if (!formData.sourceText.trim()) {
       toast({
@@ -80,6 +125,58 @@ export default function AnalysisInterface() {
       author: formData.author || undefined,
       sourceText: formData.sourceText,
     });
+  };
+
+  const handleSearchPoems = async () => {
+    if (!searchQuery.trim()) {
+      toast({
+        title: "Search Query Required",
+        description: "Please enter a search term (author, title, or keyword).",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsSearching(true);
+    try {
+      const response = await fetch(`/api/search-poems?query=${encodeURIComponent(searchQuery)}`);
+      const poems = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(poems.message || "Search failed");
+      }
+
+      setSearchResults(poems);
+      if (poems.length === 0) {
+        toast({
+          title: "No Results",
+          description: "No poems found matching your search. Try different keywords.",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: "Search Failed",
+        description: error instanceof Error ? error.message : "Failed to search poems.",
+        variant: "destructive",
+      });
+      setSearchResults([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  const handleSelectPoem = (poem: Poem) => {
+    setSelectedPoem(poem);
+    setFormData({
+      title: poem.title,
+      author: poem.author,
+      sourceText: poem.lines.join('\n'),
+    });
+  };
+
+  const handleAnalyzeSelectedPoem = () => {
+    if (!selectedPoem) return;
+    analyzePoemMutation.mutate(selectedPoem);
   };
 
   return (
@@ -157,27 +254,132 @@ export default function AnalysisInterface() {
               <TabsContent value="search" className="space-y-6">
                 <div>
                   <Label className="text-sm font-semibold text-primary mb-2">
-                    Search for a Work
+                    Search Poems from PoetryDB
                   </Label>
                   <div className="relative">
                     <Input
-                      placeholder="Search for books, poems, or authors..."
+                      placeholder="Search by author, title, or keywords (e.g., Shakespeare, sonnet, love)..."
                       className="pr-12"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && handleSearchPoems()}
                     />
                     <Button
                       variant="ghost"
                       size="icon"
                       className="absolute right-1 top-1/2 transform -translate-y-1/2"
+                      onClick={handleSearchPoems}
+                      disabled={isSearching}
                     >
-                      <Search className="h-4 w-4" />
+                      {isSearching ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Search className="h-4 w-4" />
+                      )}
                     </Button>
                   </div>
                 </div>
-                <div className="space-y-3 p-4 border border-gray-200 rounded-lg bg-gray-50">
-                  <p className="text-sm text-secondary text-center">
-                    Search functionality coming soon. For now, please use direct text input.
-                  </p>
-                </div>
+
+                {/* Search Results */}
+                {searchResults.length > 0 && (
+                  <div className="space-y-3">
+                    <Label className="text-sm font-semibold text-primary">
+                      Search Results ({searchResults.length} poems found)
+                    </Label>
+                    <div className="max-h-96 overflow-y-auto space-y-3">
+                      {searchResults.map((poem, index) => (
+                        <Card 
+                          key={index} 
+                          className={`cursor-pointer transition-all hover:shadow-md ${
+                            selectedPoem?.title === poem.title && selectedPoem?.author === poem.author
+                              ? 'ring-2 ring-accent bg-blue-50' 
+                              : 'hover:bg-gray-50'
+                          }`}
+                          onClick={() => handleSelectPoem(poem)}
+                        >
+                          <CardContent className="p-4">
+                            <div className="flex items-start justify-between">
+                              <div className="flex-1">
+                                <h4 className="font-semibold text-primary mb-1">
+                                  {poem.title}
+                                </h4>
+                                <p className="text-sm text-secondary mb-2">
+                                  by {poem.author}
+                                </p>
+                                <p className="text-xs text-gray-500">
+                                  {poem.linecount} lines
+                                </p>
+                              </div>
+                              <BookOpen className="h-5 w-5 text-accent flex-shrink-0 ml-3" />
+                            </div>
+                            
+                            {/* Preview of first few lines */}
+                            {poem.lines.length > 0 && (
+                              <div className="mt-3 pt-3 border-t border-gray-200">
+                                <p className="text-sm text-secondary italic font-garamond">
+                                  {poem.lines.slice(0, 2).join(' / ')}
+                                  {poem.lines.length > 2 && '...'}
+                                </p>
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Selected Poem Preview */}
+                {selectedPoem && (
+                  <div className="space-y-3">
+                    <Label className="text-sm font-semibold text-primary">
+                      Selected Poem
+                    </Label>
+                    <Card className="bg-blue-50 border-blue-200">
+                      <CardContent className="p-4">
+                        <h4 className="font-semibold text-primary mb-1">
+                          "{selectedPoem.title}"
+                        </h4>
+                        <p className="text-sm text-secondary mb-3">
+                          by {selectedPoem.author}
+                        </p>
+                        <div className="max-h-32 overflow-y-auto">
+                          <p className="text-sm font-garamond leading-relaxed whitespace-pre-line">
+                            {selectedPoem.lines.slice(0, 8).join('\n')}
+                            {selectedPoem.lines.length > 8 && '\n...'}
+                          </p>
+                        </div>
+                        <Button
+                          onClick={handleAnalyzeSelectedPoem}
+                          disabled={analyzePoemMutation.isPending}
+                          className="w-full mt-4 bg-accent hover:bg-blue-600 text-white"
+                        >
+                          {analyzePoemMutation.isPending ? (
+                            <>
+                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                              Analyzing Poem...
+                            </>
+                          ) : (
+                            <>
+                              <Sparkles className="mr-2 h-4 w-4" />
+                              Analyze This Poem
+                            </>
+                          )}
+                        </Button>
+                      </CardContent>
+                    </Card>
+                  </div>
+                )}
+
+                {searchQuery && searchResults.length === 0 && !isSearching && (
+                  <div className="text-center py-8">
+                    <BookOpen className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                    <p className="text-secondary">
+                      No poems found. Try searching for popular authors like Shakespeare, 
+                      Dickinson, or Frost.
+                    </p>
+                  </div>
+                )}
               </TabsContent>
             </Tabs>
 

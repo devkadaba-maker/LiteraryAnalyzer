@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { analyzeRequestSchema, themeSchema, type Theme } from "@shared/schema";
 import Groq from "groq-sdk";
+
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY || "",
 });
@@ -38,47 +39,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error("Analysis error:", error);
       res.status(500).json({ 
         message: error instanceof Error ? error.message : "Failed to analyze text" 
-      });
-    }
-  });
-
-  // PDF upload and analysis endpoint
-  app.post("/api/analyze-pdf", upload.single('pdf'), async (req, res) => {
-    try {
-      if (!req.file) {
-        return res.status(400).json({ message: "No PDF file uploaded" });
-      }
-
-      // Extract text from PDF
-      const pdfData = await pdfParse(req.file.buffer);
-      const sourceText = pdfData.text;
-
-      if (!sourceText || sourceText.trim().length < 50) {
-        return res.status(400).json({ 
-          message: "PDF contains insufficient text for analysis" 
-        });
-      }
-
-      // Get title and author from request body
-      const title = req.body.title || req.file.originalname.replace('.pdf', '');
-      const author = req.body.author || null;
-
-      // Call Groq to analyze the text
-      const themes = await analyzeTextWithGroq(sourceText);
-      
-      // Store the analysis
-      const analysis = await storage.createAnalysis({
-        title,
-        author,
-        sourceText,
-        themes,
-      });
-
-      res.json(analysis);
-    } catch (error) {
-      console.error("PDF analysis error:", error);
-      res.status(500).json({ 
-        message: error instanceof Error ? error.message : "Failed to analyze PDF" 
       });
     }
   });
