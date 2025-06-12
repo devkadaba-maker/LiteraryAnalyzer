@@ -209,40 +209,75 @@ Return this exact structure:
 // Search PoetryDB for poems
 async function searchPoetryDB(query: string): Promise<any[]> {
   try {
-    // Search by author first
-    let url = `https://poetrydb.org/author/${encodeURIComponent(query)}`;
-    let response = await fetch(url);
+    let allResults: any[] = [];
     
-    if (!response.ok) {
-      // If author search fails, try title search
-      url = `https://poetrydb.org/title/${encodeURIComponent(query)}`;
-      response = await fetch(url);
+    // Direct title search
+    try {
+      const response = await fetch(`https://poetrydb.org/title/${encodeURIComponent(query)}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          allResults = [...allResults, ...data];
+        }
+      }
+    } catch (e) {}
+    
+    // Direct author search
+    try {
+      const response = await fetch(`https://poetrydb.org/author/${encodeURIComponent(query)}`);
+      if (response.ok) {
+        const data = await response.json();
+        if (Array.isArray(data)) {
+          allResults = [...allResults, ...data];
+        }
+      }
+    } catch (e) {}
+    
+    // Search with proper capitalization
+    const capitalizedQuery = query.split(' ').map(word => 
+      word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()
+    ).join(' ');
+    
+    if (capitalizedQuery !== query) {
+      try {
+        const response = await fetch(`https://poetrydb.org/title/${encodeURIComponent(capitalizedQuery)}`);
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data)) {
+            allResults = [...allResults, ...data];
+          }
+        }
+      } catch (e) {}
+      
+      try {
+        const response = await fetch(`https://poetrydb.org/author/${encodeURIComponent(capitalizedQuery)}`);
+        if (response.ok) {
+          const data = await response.json();
+          if (Array.isArray(data)) {
+            allResults = [...allResults, ...data];
+          }
+        }
+      } catch (e) {}
     }
     
-    if (!response.ok) {
-      // If title search fails, try lines search
-      url = `https://poetrydb.org/lines/${encodeURIComponent(query)}`;
-      response = await fetch(url);
-    }
+    // Remove duplicates based on title and author
+    const uniqueResults = allResults.filter((poem, index, arr) => 
+      arr.findIndex(p => p.title === poem.title && p.author === poem.author) === index
+    );
     
-    if (!response.ok) {
-      return [];
-    }
-    
-    const poems = await response.json();
-    
-    // PoetryDB returns an object with status: "Not found" if no results
-    if (poems.status && poems.status === "Not found") {
-      return [];
-    }
+    // Filter results that contain the search query (case insensitive)
+    const filteredResults = uniqueResults.filter(poem => 
+      poem.title?.toLowerCase().includes(query.toLowerCase()) ||
+      poem.author?.toLowerCase().includes(query.toLowerCase())
+    );
     
     // Limit to first 10 results and ensure we have the required fields
-    return Array.isArray(poems) ? poems.slice(0, 10).map(poem => ({
+    return filteredResults.slice(0, 10).map(poem => ({
       title: poem.title || "Untitled",
-      author: poem.author || "Unknown",
+      author: poem.author || "Unknown", 
       lines: poem.lines || [],
       linecount: poem.linecount || poem.lines?.length || 0
-    })) : [];
+    }));
     
   } catch (error) {
     console.error("PoetryDB search error:", error);
