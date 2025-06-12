@@ -21,10 +21,10 @@ export const themeSchema = z.object({
     text: z.string(),
     context: z.string(),
     lineNumbers: z.string().optional(),
-  })),
-  techniques: z.array(z.object({
-    name: z.string(),
-    description: z.string(),
+    technique: z.object({
+      name: z.string(),
+      description: z.string(),
+    }),
   })),
 });
 

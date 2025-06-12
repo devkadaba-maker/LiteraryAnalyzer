@@ -148,15 +148,15 @@ Please respond with a JSON object containing an array of themes. Each theme shou
 - id: a unique string identifier
 - title: the theme name
 - description: a detailed description of the theme
-- quotes: an array of exactly 3 quotes from the text that support this theme, each with:
+- quotes: an array of exactly 5 quotes from the text that support this theme, each with:
   - text: the exact quote from the source text
   - context: explanation of how this quote supports the theme
   - lineNumbers: if applicable, the line numbers (optional)
-- techniques: an array of literary techniques used in relation to this theme:
-  - name: name of the technique
-  - description: explanation of how it's used
+  - technique: a single literary technique used specifically in this quote:
+    - name: name of the technique
+    - description: explanation of how it's used in this specific quote
 
-IMPORTANT: Each theme must have exactly 3 quotes. If the text is short, you may quote the same line multiple times with different contexts, or break longer lines into separate quotes. Ensure all quotes are taken directly from the provided text. Focus on the most significant themes and provide substantial analysis.
+IMPORTANT: Each theme must have exactly 5 quotes. Each quote must have its own specific literary technique. If the text is short, you may quote the same line multiple times with different contexts and different techniques, or break longer lines into separate quotes. Ensure all quotes are taken directly from the provided text. Focus on the most significant themes and provide substantial analysis.
 
 Response format:
 {
@@ -169,23 +169,47 @@ Response format:
         {
           "text": "First exact quote from text",
           "context": "How this supports the theme",
-          "lineNumbers": "Lines 1-2"
+          "lineNumbers": "Lines 1-2",
+          "technique": {
+            "name": "Literary Technique 1",
+            "description": "How it's used in this specific quote"
+          }
         },
         {
           "text": "Second exact quote from text", 
           "context": "How this supports the theme",
-          "lineNumbers": "Lines 3-4"
+          "lineNumbers": "Lines 3-4",
+          "technique": {
+            "name": "Literary Technique 2",
+            "description": "How it's used in this specific quote"
+          }
         },
         {
           "text": "Third exact quote from text",
           "context": "How this supports the theme", 
-          "lineNumbers": "Lines 5-6"
-        }
-      ],
-      "techniques": [
+          "lineNumbers": "Lines 5-6",
+          "technique": {
+            "name": "Literary Technique 3",
+            "description": "How it's used in this specific quote"
+          }
+        },
         {
-          "name": "Literary Technique",
-          "description": "How it's used"
+          "text": "Fourth exact quote from text",
+          "context": "How this supports the theme",
+          "lineNumbers": "Lines 7-8",
+          "technique": {
+            "name": "Literary Technique 4",
+            "description": "How it's used in this specific quote"
+          }
+        },
+        {
+          "text": "Fifth exact quote from text",
+          "context": "How this supports the theme",
+          "lineNumbers": "Lines 9-10",
+          "technique": {
+            "name": "Literary Technique 5",
+            "description": "How it's used in this specific quote"
+          }
         }
       ]
     }

@@ -56,7 +56,7 @@ export default function ThemeCard({ theme, index }: ThemeCardProps) {
               <QuoteIcon className={`mr-2 h-5 w-5 ${iconColor}`} />
               Supporting Evidence
             </h5>
-            <div className="space-y-4">
+            <div className="space-y-6">
               {theme.quotes.map((quote, quoteIndex) => (
                 <blockquote
                   key={quoteIndex}
@@ -65,38 +65,26 @@ export default function ThemeCard({ theme, index }: ThemeCardProps) {
                   <p className="font-garamond text-lg text-primary italic mb-3">
                     "{quote.text}"
                   </p>
-                  <p className="text-sm text-secondary">
+                  <p className="text-sm text-secondary mb-4">
                     {quote.lineNumbers && (
                       <strong>{quote.lineNumbers}: </strong>
                     )}
                     {quote.context}
                   </p>
+                  {quote.technique && (
+                    <div className="bg-gray-50 p-3 rounded border-l-2 border-gray-300">
+                      <div className="flex items-center mb-1">
+                        <Wrench className={`mr-2 h-4 w-4 ${iconColor}`} />
+                        <span className="font-semibold text-primary text-sm">
+                          {quote.technique.name}
+                        </span>
+                      </div>
+                      <p className="text-xs text-secondary">
+                        {quote.technique.description}
+                      </p>
+                    </div>
+                  )}
                 </blockquote>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Literary Techniques */}
-        {theme.techniques && theme.techniques.length > 0 && (
-          <div>
-            <h5 className="text-lg font-semibold text-primary mb-4 flex items-center">
-              <Wrench className={`mr-2 h-5 w-5 ${iconColor}`} />
-              Literary Techniques
-            </h5>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {theme.techniques.map((technique, techniqueIndex) => (
-                <div
-                  key={techniqueIndex}
-                  className="bg-gray-50 p-4 rounded-lg"
-                >
-                  <h6 className="font-semibold text-primary mb-2">
-                    {technique.name}
-                  </h6>
-                  <p className="text-sm text-secondary">
-                    {technique.description}
-                  </p>
-                </div>
               ))}
             </div>
           </div>
