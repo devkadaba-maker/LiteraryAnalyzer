@@ -397,6 +397,52 @@ export default function AnalysisInterface() {
               </TabsContent>
             </Tabs>
 
+            {/* Custom Themes Section */}
+            <div className="space-y-4 mt-6">
+              <Label className="text-sm font-semibold text-primary">
+                Custom Themes (Optional)
+              </Label>
+              <p className="text-sm text-secondary">
+                Add specific themes you'd like the analysis to focus on
+              </p>
+              
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Enter a theme (e.g., Love, Death, Nature)"
+                  value={newTheme}
+                  onChange={(e) => setNewTheme(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && addCustomTheme()}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={addCustomTheme}
+                  disabled={!newTheme.trim()}
+                >
+                  Add
+                </Button>
+              </div>
+              
+              {customThemes.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {customThemes.map((theme, index) => (
+                    <div
+                      key={index}
+                      className="bg-accent/20 text-accent px-3 py-1 rounded-full text-sm flex items-center gap-2"
+                    >
+                      {theme}
+                      <button
+                        onClick={() => removeCustomTheme(theme)}
+                        className="text-gray-500 hover:text-red-500"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <Button
               onClick={handleSubmit}
               disabled={analyzeMutation.isPending}

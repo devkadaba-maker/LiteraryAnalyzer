@@ -21,10 +21,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Analyze text endpoint
   app.post("/api/analyze", async (req, res) => {
     try {
-      const { title, author, sourceText } = analyzeRequestSchema.parse(req.body);
+      const { title, author, sourceText, customThemes } = analyzeRequestSchema.parse(req.body);
 
       // Call Groq to analyze the text
-      const themes = await analyzeTextWithGroq(sourceText);
+      const themes = await analyzeTextWithGroq(sourceText, customThemes);
       
       // Store the analysis
       const analysis = await storage.createAnalysis({
@@ -130,10 +130,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   return httpServer;
 }
 
-async function analyzeTextWithGroq(sourceText: string): Promise<Theme[]> {
+async function analyzeTextWithGroq(sourceText: string, customThemes?: string[]): Promise<Theme[]> {
   try {
+    const customThemeInstructions = customThemes && customThemes.length > 0 
+      ? `\n\nAdditionally, the user has requested analysis of these specific themes: ${customThemes.join(', ')}. Please include analysis of these themes if they are present in the text, along with other major themes you identify.`
+      : '';
+    
     const prompt = `
-Analyze the following literary text and identify 3-4 major themes. For each theme, extract relevant quotes directly from the provided text as supporting evidence, and identify literary techniques used.
+Analyze the following literary text and identify 3-4 major themes. For each theme, extract relevant quotes directly from the provided text as supporting evidence, and identify literary techniques used.${customThemeInstructions}
 
 Text to analyze:
 """
@@ -152,7 +156,7 @@ Please respond with a JSON object containing an array of themes. Each theme shou
   - name: name of the technique
   - description: explanation of how it's used
 
-Ensure all quotes are taken directly from the provided text. Focus on the most significant themes and provide substantial analysis.
+IMPORTANT: Each theme must have exactly 3 quotes. If the text is short, you may quote the same line multiple times with different contexts, or break longer lines into separate quotes. Ensure all quotes are taken directly from the provided text. Focus on the most significant themes and provide substantial analysis.
 
 Response format:
 {
