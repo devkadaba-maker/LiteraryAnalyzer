@@ -136,92 +136,19 @@ async function analyzeTextWithGroq(sourceText: string, customThemes?: string[]):
       ? `\n\nAdditionally, the user has requested analysis of these specific themes: ${customThemes.join(', ')}. Please include analysis of these themes if they are present in the text, along with other major themes you identify.`
       : '';
     
-    const prompt = `
-Analyze the following literary text and identify 3-4 major themes. For each theme, extract relevant quotes directly from the provided text as supporting evidence, and identify literary techniques used.${customThemeInstructions}
+    const prompt = `Analyze this text and return ONLY valid JSON. Each theme needs exactly 5 quotes with techniques.${customThemeInstructions}
 
-Text to analyze:
-"""
-${sourceText}
-"""
+Text: "${sourceText}"
 
-Please respond with a JSON object containing an array of themes. Each theme should have:
-- id: a unique string identifier
-- title: the theme name
-- description: a detailed description of the theme
-- quotes: an array of exactly 5 quotes from the text that support this theme, each with:
-  - text: the exact quote from the source text
-  - context: explanation of how this quote supports the theme
-  - lineNumbers: if applicable, the line numbers (optional)
-  - technique: a single literary technique used specifically in this quote:
-    - name: name of the technique
-    - description: explanation of how it's used in this specific quote
-
-IMPORTANT: Each theme must have exactly 5 quotes. Each quote must have its own specific literary technique. If the text is short, you may quote the same line multiple times with different contexts and different techniques, or break longer lines into separate quotes. Ensure all quotes are taken directly from the provided text. Focus on the most significant themes and provide substantial analysis.
-
-Response format:
-{
-  "themes": [
-    {
-      "id": "theme1",
-      "title": "Theme Title",
-      "description": "Detailed theme description",
-      "quotes": [
-        {
-          "text": "First exact quote from text",
-          "context": "How this supports the theme",
-          "lineNumbers": "Lines 1-2",
-          "technique": {
-            "name": "Literary Technique 1",
-            "description": "How it's used in this specific quote"
-          }
-        },
-        {
-          "text": "Second exact quote from text", 
-          "context": "How this supports the theme",
-          "lineNumbers": "Lines 3-4",
-          "technique": {
-            "name": "Literary Technique 2",
-            "description": "How it's used in this specific quote"
-          }
-        },
-        {
-          "text": "Third exact quote from text",
-          "context": "How this supports the theme", 
-          "lineNumbers": "Lines 5-6",
-          "technique": {
-            "name": "Literary Technique 3",
-            "description": "How it's used in this specific quote"
-          }
-        },
-        {
-          "text": "Fourth exact quote from text",
-          "context": "How this supports the theme",
-          "lineNumbers": "Lines 7-8",
-          "technique": {
-            "name": "Literary Technique 4",
-            "description": "How it's used in this specific quote"
-          }
-        },
-        {
-          "text": "Fifth exact quote from text",
-          "context": "How this supports the theme",
-          "lineNumbers": "Lines 9-10",
-          "technique": {
-            "name": "Literary Technique 5",
-            "description": "How it's used in this specific quote"
-          }
-        }
-      ]
-    }
-  ]
-}`;
+Return this exact structure:
+{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"explanation","lineNumbers":"1","technique":{"name":"technique1","description":"how used"}},{"text":"quote2","context":"explanation","lineNumbers":"2","technique":{"name":"technique2","description":"how used"}},{"text":"quote3","context":"explanation","lineNumbers":"3","technique":{"name":"technique3","description":"how used"}},{"text":"quote4","context":"explanation","lineNumbers":"4","technique":{"name":"technique4","description":"how used"}},{"text":"quote5","context":"explanation","lineNumbers":"5","technique":{"name":"technique5","description":"how used"}}]}]}`;
 
     const response = await groq.chat.completions.create({
       model: "llama-3.1-8b-instant",
       messages: [
         {
           role: "system",
-          content: "You are a literary analysis expert. Analyze texts to identify themes, extract supporting quotes, and explain literary techniques. Always respond with valid JSON."
+          content: "You are a literary analysis expert. Analyze texts to identify themes, extract supporting quotes, and explain literary techniques. CRITICAL: Each theme must have exactly 5 quotes, and each quote must have its own technique embedded within it. Always respond with valid JSON following the exact structure provided."
         },
         {
           role: "user",
@@ -237,10 +164,25 @@ Response format:
     // Remove markdown code blocks if present
     content = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
     
-    // Extract JSON from any surrounding text
+    // Extract JSON from any surrounding text - find the largest complete JSON object
     const jsonMatch = content.match(/\{[\s\S]*\}/);
     if (jsonMatch) {
       content = jsonMatch[0];
+      // Find the last complete closing brace to handle truncated responses
+      let braceCount = 0;
+      let lastValidIndex = -1;
+      for (let i = 0; i < content.length; i++) {
+        if (content[i] === '{') braceCount++;
+        if (content[i] === '}') {
+          braceCount--;
+          if (braceCount === 0) {
+            lastValidIndex = i;
+          }
+        }
+      }
+      if (lastValidIndex > -1) {
+        content = content.substring(0, lastValidIndex + 1);
+      }
     }
     
     const result = JSON.parse(content);
