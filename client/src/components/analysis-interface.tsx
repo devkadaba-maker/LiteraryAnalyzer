@@ -427,15 +427,15 @@ export default function AnalysisInterface() {
                     </span>
                     <span className="text-gray-300">•</span>
                     <span className="text-sm">
-                      {currentAnalysis.themes.length} themes identified
+                      {currentAnalysis.themes?.length || 0} themes identified
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-8">
-                  {currentAnalysis.themes.map((theme, index) => (
+                  {currentAnalysis.themes?.map((theme, index) => (
                     <ThemeCard key={theme.id} theme={theme} index={index} />
-                  ))}
+                  )) || <div className="text-center text-gray-500">No themes found</div>}
                 </div>
 
                 <Card className="bg-gradient-to-br from-highlight to-gray-100 mt-12">

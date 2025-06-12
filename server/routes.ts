@@ -194,7 +194,18 @@ Response format:
       max_tokens: 8000,
     });
 
-    const result = JSON.parse(response.choices[0].message.content || "{}");
+    let content = response.choices[0].message.content || "{}";
+    
+    // Remove markdown code blocks if present
+    content = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+    
+    // Extract JSON from any surrounding text
+    const jsonMatch = content.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      content = jsonMatch[0];
+    }
+    
+    const result = JSON.parse(content);
     
     if (!result.themes || !Array.isArray(result.themes)) {
       throw new Error("Invalid response format from Groq");
