@@ -184,7 +184,7 @@ export default function AnalysisInterface() {
             <Button
               onClick={handleSubmit}
               disabled={analyzeMutation.isPending}
-              className="w-full bg-primary hover:bg-gray-700 text-white py-4 text-lg mt-6"
+              className="w-full bg-primary hover:bg-gray-700 text-white py-4 mt-6 text-[20px] font-bold text-justify"
             >
               {analyzeMutation.isPending ? (
                 <>
