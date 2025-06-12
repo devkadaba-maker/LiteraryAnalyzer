@@ -444,7 +444,7 @@ export default function AnalysisInterface() {
                       Analysis Summary
                     </h4>
                     <p className="text-secondary text-center max-w-3xl mx-auto leading-relaxed">
-                      This literary analysis has identified {currentAnalysis.themes.length} major themes
+                      This literary analysis has identified {currentAnalysis.themes?.length || 0} major themes
                       that work together to create the text's deeper meaning. Each theme is supported
                       by specific textual evidence and enhanced through various literary techniques,
                       demonstrating the complexity and richness of the work.
