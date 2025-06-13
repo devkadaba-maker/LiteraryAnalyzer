@@ -33,13 +33,16 @@ This is a full-stack web application that provides AI-powered literary analysis 
 ## Key Components
 
 ### Literary Analysis Engine
-- **AI Provider**: Google Generative AI (Gemini)
+- **AI Provider**: Google Generative AI (Gemini 2.0 Flash)
 - **Analysis Features**:
-  - Theme identification (3-4 major themes per text)
-  - Supporting quote extraction with context
+  - Theme identification with custom theme support
+  - Supporting quote extraction with context (4-5 quotes per theme)
   - Literary technique detection (metaphors, symbolism, etc.)
-  - Structured JSON response format
+  - Custom themes bypass quote filtering requirements
+  - Real-time progress tracking via Server-Sent Events
+  - Structured JSON response format with schema validation
 - **Input Validation**: Minimum 50 characters, file size limits (5MB)
+- **Text Processing**: Automatic chunking for large texts with token estimation
 
 ### User Interface Components
 - **Analysis Interface**: Multi-tab interface for text input, file upload, and poetry search
@@ -100,6 +103,14 @@ This is a full-stack web application that provides AI-powered literary analysis 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+
+## Recent Changes
+
+- **June 13, 2025 - Custom Themes Implementation**: Added custom theme analysis functionality where users can specify themes like "Love and Beauty" and "Time and Mortality" that bypass the standard 5+ quotes filtering requirement
+- **June 13, 2025 - SSE Parsing Fix**: Resolved Server-Sent Events parsing issues for large analysis results by implementing separate endpoint fetching pattern to avoid JSON truncation
+- **June 13, 2025 - Schema Validation**: Enhanced theme validation with proper color field assignment and improved fallback parsing for malformed AI responses
+- **June 13, 2025 - Progress Tracking**: Implemented real-time analysis progress updates showing chunk processing status to users via SSE
+- **June 13, 2025 - Initial setup**: Core literary analysis application with Google Gemini AI integration
 
 ## Changelog
 
