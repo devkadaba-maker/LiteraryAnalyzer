@@ -2,13 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { analyzeRequestSchema, themeSchema, type Theme } from "@shared/schema";
-import { OpenAI } from "openai";
+import { GoogleGenerativeAI } from "@google/generative-ai";
 import multer from "multer";
 
-const openai = new OpenAI({
-  apiKey: process.env.OPENROUTER_API_KEY || "",
-  baseURL: "https://openrouter.ai/api/v1",
-});
+const genAI = new GoogleGenerativeAI(process.env.GOOGLE_AI_API_KEY || "");
 
 const THEME_COLORS = [
   "from-blue-500 to-blue-600",
@@ -56,7 +53,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { title, author, sourceText, customThemes } = analyzeRequestSchema.parse(req.body);
 
       // Call OpenRouter to analyze the text
-      const themes = await analyzeTextWithOpenRouter(sourceText, customThemes);
+      const themes = await analyzeTextWithGemini(sourceText, customThemes);
       
       // Store the analysis
       const analysis = await storage.createAnalysis({
@@ -112,8 +109,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Call OpenRouter to analyze the poem
-      const themes = await analyzeTextWithOpenRouter(sourceText);
+      // Call Gemini to analyze the poem
+      const themes = await analyzeTextWithGemini(sourceText);
       
       // Store the analysis
       const analysis = await storage.createAnalysis({
@@ -223,7 +220,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const customThemes = req.body.customThemes ? 
         JSON.parse(req.body.customThemes) : undefined;
 
-      const themes = await analyzeTextWithOpenRouter(textForAnalysis, customThemes);
+      const themes = await analyzeTextWithGemini(textForAnalysis, customThemes);
       
       const analysis = await storage.createAnalysis({
         title: req.body.title || req.file.originalname.replace(/\.[^/.]+$/, ""),
@@ -299,7 +296,7 @@ function splitTextIntoChunks(text: string, maxTokens: number = 4000): string[] {
   return chunks;
 }
 
-async function analyzeTextWithOpenRouter(sourceText: string, customThemes?: string[]): Promise<Theme[]> {
+async function analyzeTextWithGemini(sourceText: string, customThemes?: string[]): Promise<Theme[]> {
   try {
     const estimatedTokens = estimateTokenCount(sourceText);
     console.log(`Text analysis starting - length: ${sourceText.length} characters, estimated tokens: ${estimatedTokens}`);
@@ -358,28 +355,30 @@ For each quote, provide:
 Return this exact structure:
 {"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis of at least 3 sentences explaining the quote's significance, its connection to the theme, and deeper literary meaning.","lineNumbers":"1","technique":{"name":"technique1","description":"Detailed explanation of how this technique works in this specific quote and its effect."}},{"text":"quote2","context":"Another detailed analysis of at least 3 sentences.","lineNumbers":"2","technique":{"name":"technique2","description":"Detailed technique explanation."}},{"text":"quote3","context":"Detailed analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Detailed technique explanation."}},{"text":"quote4","context":"Detailed analysis.","lineNumbers":"4","technique":{"name":"technique4","description":"Detailed technique explanation."}},{"text":"quote5","context":"Detailed analysis.","lineNumbers":"5","technique":{"name":"technique5","description":"Detailed technique explanation."}}]}]}`;
 
+    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
+    
     const response = await Promise.race([
-      openai.chat.completions.create({
-        model: "google/gemini-2.0-flash-exp:free",
-        messages: [
-          {
-            role: "system",
-            content: "You are a literary analysis expert. Analyze texts to identify themes, extract supporting quotes, and explain literary techniques. CRITICAL: Each theme must have exactly 5 quotes, and each quote must have its own technique embedded within it. Always respond with valid JSON following the exact structure provided."
-          },
+      model.generateContent({
+        contents: [
           {
             role: "user",
-            content: prompt
+            parts: [
+              {
+                text: `You are a literary analysis expert. Analyze texts to identify themes, extract supporting quotes, and explain literary techniques. CRITICAL: Each theme must have exactly 5 quotes, and each quote must have its own technique embedded within it. Always respond with valid JSON following the exact structure provided.
+
+${prompt}`
+              }
+            ]
           }
-        ],
-        temperature: 0.7,
-        max_tokens: 1500,
+        ]
       }),
       new Promise((_, reject) => 
         setTimeout(() => reject(new Error('Request timeout')), 60000)
       )
     ]) as any;
 
-    let content = response.choices[0].message.content || "{}";
+    let content = response.response.text() || "{}";
+    console.log('Raw Gemini response:', content);
     
     // Remove markdown code blocks if present
     content = content.replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
@@ -404,6 +403,17 @@ Return this exact structure:
         content = content.substring(0, lastValidIndex + 1);
       }
     }
+    
+    console.log('Cleaned content for parsing:', content);
+    
+    // Try to fix common JSON issues
+    content = content
+      .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
+      .replace(/'/g, '"') // Replace single quotes with double quotes
+      .replace(/([{,]\s*)(\w+):/g, '$1"$2":') // Quote unquoted keys
+      .replace(/:\s*([^",\[\]{}\s]+)(\s*[,}\]])/g, ':"$1"$2'); // Quote unquoted string values
+    
+    console.log('Final content before parsing:', content);
     
     const result = JSON.parse(content);
     
