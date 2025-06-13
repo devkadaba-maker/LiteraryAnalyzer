@@ -115,38 +115,7 @@ export default function AnalysisInterface() {
     }
   };
 
-  const poemMutation = useMutation({
-    mutationFn: async (poem: Poem) => {
-      const sourceText = poem.lines.join('\n');
-      return await apiRequest("/api/analyze-poem", "POST", {
-        title: poem.title,
-        author: poem.author,
-        sourceText,
-      });
-    },
-    onSuccess: (analysis: Analysis) => {
-      setCurrentAnalysisId(analysis.id);
-      queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
-      toast({
-        title: "Poem Analysis Complete",
-        description: "The poem analysis has been generated successfully.",
-      });
-      
-      setTimeout(() => {
-        const element = document.getElementById("analysisResults");
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 100);
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Poem Analysis Failed",
-        description: error.message || "Failed to analyze poem. Please try again.",
-        variant: "destructive",
-      });
-    },
-  });
+
 
   const handleSubmit = () => {
     if (formData.sourceText.trim().length < 50) {
@@ -205,7 +174,12 @@ export default function AnalysisInterface() {
   };
 
   const handleSelectPoem = (poem: Poem) => {
-    poemMutation.mutate(poem);
+    const sourceText = poem.lines.join('\n');
+    startAnalysis({
+      title: poem.title,
+      author: poem.author,
+      sourceText,
+    });
   };
 
   const addCustomTheme = () => {
