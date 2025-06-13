@@ -5,31 +5,28 @@
 @tailwind utilities;
 
 :root {
-  --background: hsl(240, 10%, 3%);
-  --foreground: hsl(0, 0%, 98%);
-  --muted: hsl(240, 4%, 8%);
-  --muted-foreground: hsl(240, 5%, 65%);
-  --popover: hsl(240, 10%, 3%);
-  --popover-foreground: hsl(0, 0%, 98%);
-  --card: hsl(240, 10%, 6%);
-  --card-foreground: hsl(0, 0%, 98%);
-  --border: hsl(240, 4%, 16%);
-  --input: hsl(240, 4%, 12%);
-  --primary: hsl(263, 70%, 50%);
-  --primary-foreground: hsl(0, 0%, 98%);
-  --secondary: hsl(240, 5%, 20%);
-  --secondary-foreground: hsl(0, 0%, 98%);
-  --accent: hsl(193, 100%, 50%);
-  --accent-foreground: hsl(240, 10%, 3%);
-  --destructive: hsl(0, 63%, 31%);
-  --destructive-foreground: hsl(0, 0%, 98%);
-  --ring: hsl(193, 100%, 50%);
-  --radius: 0.75rem;
-  --highlight: hsl(240, 10%, 8%);
-  --text: hsl(0, 0%, 98%);
-  --neon-cyan: hsl(193, 100%, 50%);
-  --neon-purple: hsl(263, 70%, 50%);
-  --neon-pink: hsl(323, 100%, 70%);
+  --background: hsl(0, 0%, 100%);
+  --foreground: hsl(222.2, 84%, 4.9%);
+  --muted: hsl(210, 40%, 98%);
+  --muted-foreground: hsl(215.4, 16.3%, 46.9%);
+  --popover: hsl(0, 0%, 100%);
+  --popover-foreground: hsl(222.2, 84%, 4.9%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(222.2, 84%, 4.9%);
+  --border: hsl(214.3, 31.8%, 91.4%);
+  --input: hsl(214.3, 31.8%, 91.4%);
+  --primary: hsl(221.2, 83.2%, 53.3%);
+  --primary-foreground: hsl(210, 40%, 98%);
+  --secondary: hsl(210, 40%, 96%);
+  --secondary-foreground: hsl(222.2, 84%, 4.9%);
+  --accent: hsl(210, 40%, 96%);
+  --accent-foreground: hsl(222.2, 84%, 4.9%);
+  --destructive: hsl(0, 84.2%, 60.2%);
+  --destructive-foreground: hsl(210, 40%, 98%);
+  --ring: hsl(221.2, 83.2%, 53.3%);
+  --radius: 0.5rem;
+  --highlight: hsl(210, 40%, 98%);
+  --text: hsl(222.2, 84%, 4.9%);
 }
 
 .dark {
@@ -108,7 +105,13 @@
   @apply focus:outline-none focus:ring-2 focus:ring-accent focus:ring-offset-2;
 }
 
-/* Cyberpunk grid background */
+/* Modern background with subtle pattern */
+body {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
 body::before {
   content: '';
   position: fixed;
@@ -116,151 +119,51 @@ body::before {
   left: 0;
   width: 100%;
   height: 100%;
-  background-image: 
-    linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 30px 30px;
+  background: url('data:image/svg+xml,<svg width="60" height="60" viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg"><g fill="none" fill-rule="evenodd"><g fill="%23ffffff" fill-opacity="0.05"><circle cx="30" cy="30" r="2"/></g></svg>');
   pointer-events: none;
   z-index: 0;
 }
 
-/* Futuristic fonts */
-.font-cyber {
-  font-family: 'Orbitron', monospace;
+/* Modern glass morphism */
+.glass-morphism {
+  background: rgba(255, 255, 255, 0.15);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
-.font-mono {
-  font-family: 'JetBrains Mono', monospace;
+/* Clean typography */
+.font-modern {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
-/* Neon glow effects */
-.neon-text {
-  text-shadow: 
-    0 0 5px hsl(var(--neon-cyan)),
-    0 0 10px hsl(var(--neon-cyan)),
-    0 0 15px hsl(var(--neon-cyan));
+/* Subtle animations */
+.float-animation {
+  animation: float 6s ease-in-out infinite;
 }
 
-.neon-border {
-  border: 1px solid hsl(var(--neon-cyan));
-  box-shadow: 
-    0 0 5px hsl(var(--neon-cyan) / 0.5),
-    inset 0 0 5px hsl(var(--neon-cyan) / 0.1);
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-10px); }
 }
 
-.neon-glow {
-  box-shadow: 
-    0 0 20px hsl(var(--neon-cyan) / 0.3),
-    0 0 40px hsl(var(--neon-cyan) / 0.1);
-}
-
-/* Animated elements */
-@keyframes pulse-glow {
-  0%, 100% { 
-    box-shadow: 0 0 5px hsl(var(--neon-cyan) / 0.5);
-  }
-  50% { 
-    box-shadow: 0 0 20px hsl(var(--neon-cyan) / 0.8),
-                0 0 30px hsl(var(--neon-cyan) / 0.4);
-  }
-}
-
-@keyframes scan-line {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-.scan-animation {
-  position: relative;
-  overflow: hidden;
-}
-
-.scan-animation::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    hsl(var(--neon-cyan) / 0.1),
-    transparent
-  );
-  animation: scan-line 2s infinite;
-}
-
-/* Glass morphism effect */
-.glass-card {
-  background: rgba(255, 255, 255, 0.05);
+/* Modern card styles */
+.modern-card {
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 
-    0 8px 32px rgba(0, 0, 0, 0.3),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  border-radius: 16px;
 }
 
-/* Holographic effect */
-.holographic {
-  background: linear-gradient(
-    45deg,
-    hsl(var(--neon-cyan) / 0.1),
-    hsl(var(--neon-purple) / 0.1),
-    hsl(var(--neon-pink) / 0.1),
-    hsl(var(--neon-cyan) / 0.1)
-  );
-  background-size: 400% 400%;
-  animation: holographic-shift 3s ease-in-out infinite;
+/* Gradient accents */
+.gradient-accent {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
 }
 
-@keyframes holographic-shift {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-
-/* Circuit board patterns */
-.circuit-pattern {
-  background-image: 
-    radial-gradient(circle at 1px 1px, hsl(var(--neon-cyan) / 0.15) 1px, transparent 0);
-  background-size: 20px 20px;
-}
-
-/* Data stream effect */
-@keyframes data-stream {
-  0% { transform: translateY(-100%); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(100vh); opacity: 0; }
-}
-
-.data-stream {
-  position: fixed;
-  width: 1px;
-  height: 50px;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    hsl(var(--neon-cyan)),
-    transparent
-  );
-  animation: data-stream 3s linear infinite;
-}
-
-/* Floating particles effect */
-@keyframes float-particle {
-  0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
-  10% { opacity: 1; }
-  90% { opacity: 1; }
-  100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
-}
-
-.particle {
-  position: fixed;
-  width: 2px;
-  height: 2px;
-  background: hsl(var(--neon-cyan));
-  border-radius: 50%;
-  animation: float-particle 8s linear infinite;
-  z-index: 1;
+.gradient-text {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }

@@ -8,79 +8,69 @@ interface ThemeCardProps {
 }
 
 export default function ThemeCard({ theme, index }: ThemeCardProps) {
-  const gradientColors = [
-    "from-blue-500 to-blue-600",
-    "from-purple-500 to-purple-600",
-    "from-orange-500 to-red-500",
-    "from-green-500 to-teal-500",
-    "from-indigo-500 to-purple-500",
-    "from-pink-500 to-rose-500",
+  const neonColors = [
+    "from-cyan-400 to-blue-500",
+    "from-purple-400 to-pink-500", 
+    "from-green-400 to-cyan-500",
+    "from-orange-400 to-red-500",
+    "from-violet-400 to-purple-500",
+    "from-pink-400 to-rose-500",
   ];
 
-  const iconColors = [
-    "text-blue-500",
-    "text-purple-500",
-    "text-orange-500",
-    "text-green-500",
-    "text-indigo-500",
-    "text-pink-500",
+  const glowColors = [
+    "shadow-cyan-500/50",
+    "shadow-purple-500/50",
+    "shadow-green-500/50", 
+    "shadow-orange-500/50",
+    "shadow-violet-500/50",
+    "shadow-pink-500/50",
   ];
 
-  const borderColors = [
-    "border-blue-500",
-    "border-purple-500",
-    "border-orange-500",
-    "border-green-500",
-    "border-indigo-500",
-    "border-pink-500",
-  ];
-
-  const gradientClass = theme.color || gradientColors[index % gradientColors.length];
-  const iconColor = iconColors[index % iconColors.length];
-  const borderColor = borderColors[index % borderColors.length];
+  const gradientClass = neonColors[index % neonColors.length];
+  const glowClass = glowColors[index % glowColors.length];
 
   return (
-    <Card className="shadow-lg border border-gray-100 overflow-hidden">
-      <div className={`bg-gradient-to-r ${gradientClass} p-6`}>
-        <h4 className="text-2xl font-playfair font-semibold text-white mb-2">
-          {theme.title}
+    <Card className={`glass-card neon-border scan-animation overflow-hidden ${glowClass} shadow-2xl`}>
+      <div className={`bg-gradient-to-r ${gradientClass} p-6 holographic`}>
+        <h4 className="text-2xl font-cyber font-bold text-white neon-text mb-2">
+          {theme.title.toUpperCase()}
         </h4>
-        <p className="text-white/90">{theme.description}</p>
+        <p className="text-white/90 font-mono text-sm">{theme.description}</p>
       </div>
 
-      <CardContent className="p-8">
+      <CardContent className="p-8 glass-card">
         {/* Supporting Quotes */}
         {theme.quotes && theme.quotes.length > 0 && (
           <div className="mb-8">
-            <h5 className={`text-lg font-semibold text-primary mb-4 flex items-center`}>
-              <QuoteIcon className={`mr-2 h-5 w-5 ${iconColor}`} />
-              Supporting Evidence
+            <h5 className="text-lg font-cyber font-semibold text-accent mb-4 flex items-center neon-text">
+              <QuoteIcon className="mr-2 h-5 w-5 text-accent" />
+              SUPPORTING EVIDENCE
             </h5>
             <div className="space-y-6">
               {theme.quotes.map((quote, quoteIndex) => (
                 <blockquote
                   key={quoteIndex}
-                  className={`bg-highlight p-6 rounded-lg border-l-4 ${borderColor}`}
+                  className="glass-card neon-border p-6 rounded-lg circuit-pattern"
                 >
-                  <p className="font-garamond text-lg text-primary italic mb-3">
+                  <p className="font-mono text-lg text-primary italic mb-3">
                     "{quote.text}"
                   </p>
-                  <p className="text-sm text-secondary mb-4">
+                  <p className="text-sm font-mono text-secondary mb-4">
                     {quote.lineNumbers && (
-                      <strong>{quote.lineNumbers}: </strong>
+                      <strong className="text-accent">[LINE {quote.lineNumbers}]: </strong>
                     )}
                     {quote.context}
                   </p>
                   {quote.technique && (
-                    <div className="bg-gray-50 p-3 rounded border-l-2 border-gray-300">
+                    <div className="glass-card p-3 rounded neon-border">
                       <div className="flex items-center mb-1">
-                        <Wrench className={`mr-2 h-4 w-4 ${iconColor}`} />
-                        <span className="font-semibold text-primary text-sm">
-                          {quote.technique.name}
+                        <Wrench className="mr-2 h-4 w-4 text-accent" />
+                        <span className="font-cyber font-semibold text-accent text-sm">
+                          {quote.technique.name.toUpperCase()}
                         </span>
                       </div>
-                      <p className="text-xs text-secondary">
-                        {quote.technique.description}
+                      <p className="text-xs font-mono text-secondary">
+                        {'>'} {quote.technique.description}
                       </p>
                     </div>
                   )}

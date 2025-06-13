@@ -145,14 +145,14 @@ export default function AnalysisInterface() {
   return (
     <section id="analyze" className="py-16 relative z-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="glass-card neon-border scan-animation mb-12">
+        <Card className="modern-card float-animation mb-12">
           <CardContent className="p-8">
             <div className="text-center mb-8">
-              <h3 className="text-4xl font-cyber font-bold text-primary neon-text mb-3">
-                AI LITERARY ANALYSIS
+              <h3 className="text-4xl font-modern font-bold gradient-text mb-3">
+                Literary Analysis
               </h3>
-              <p className="text-accent text-lg font-mono">
-                &gt; Enter your text or upload a file to begin neural analysis
+              <p className="text-gray-600 text-lg">
+                Enter your text or upload a file to begin analysis
               </p>
             </div>
 
@@ -232,13 +232,13 @@ export default function AnalysisInterface() {
               </div>
 
               {/* Custom Themes Section */}
-              <div className="space-y-4">
-                <Label className="text-base font-medium text-secondary flex items-center">
-                  <Sparkles className="h-4 w-4 mr-2" />
-                  Custom Themes (Optional)
+              <div className="space-y-4 glass-card p-6 neon-border">
+                <Label className="text-base font-cyber font-medium text-accent flex items-center">
+                  <Sparkles className="h-4 w-4 mr-2 text-accent neon-text" />
+                  CUSTOM THEMES [OPTIONAL]
                 </Label>
-                <p className="text-sm text-muted-foreground">
-                  Add specific themes you want the AI to focus on during analysis.
+                <p className="text-sm font-mono text-secondary">
+                  {'>'} Specify themes for focused neural analysis
                 </p>
                 
                 <div className="flex gap-2">
@@ -247,14 +247,16 @@ export default function AnalysisInterface() {
                     value={newTheme}
                     onChange={(e) => setNewTheme(e.target.value)}
                     onKeyPress={(e) => e.key === "Enter" && e.preventDefault()}
+                    className="glass-card neon-border font-mono focus:neon-glow"
                   />
                   <Button
                     type="button"
                     onClick={addCustomTheme}
                     variant="outline"
                     disabled={!newTheme.trim()}
+                    className="glass-card neon-border font-cyber hover:neon-glow"
                   >
-                    Add
+                    ADD
                   </Button>
                 </div>
 
@@ -280,10 +282,10 @@ export default function AnalysisInterface() {
               </div>
 
               {isAnalyzing && (
-                <div className="space-y-4">
-                  <Progress value={analysisProgress} className="w-full" />
-                  <p className="text-sm text-center text-muted-foreground">
-                    {analysisStatus || "Processing..."}
+                <div className="space-y-4 glass-card p-6 neon-border">
+                  <Progress value={analysisProgress} className="w-full neon-glow" />
+                  <p className="text-sm text-center font-mono text-accent">
+                    {'>'} {analysisStatus || "NEURAL PROCESSING..."}
                   </p>
                 </div>
               )}
@@ -291,17 +293,17 @@ export default function AnalysisInterface() {
               <Button
                 type="submit"
                 disabled={isAnalyzing}
-                className="w-full bg-accent hover:bg-accent/90 text-white font-medium py-3"
+                className="w-full glass-card neon-border font-cyber font-bold py-4 text-lg hover:neon-glow scan-animation"
               >
                 {isAnalyzing ? (
                   <>
-                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Analyzing...
+                    <Loader2 className="h-5 w-5 mr-3 animate-spin" />
+                    ANALYZING...
                   </>
                 ) : (
                   <>
-                    <Edit className="h-4 w-4 mr-2" />
-                    Analyze {isPoetryMode ? "Poetry" : "Text"}
+                    <Edit className="h-5 w-5 mr-3" />
+                    INITIATE {isPoetryMode ? "POETRY" : "TEXT"} ANALYSIS
                   </>
                 )}
               </Button>
@@ -311,22 +313,22 @@ export default function AnalysisInterface() {
 
         {/* Analysis Results */}
         {analysisLoading && (
-          <div className="text-center py-8">
-            <Loader2 className="h-8 w-8 animate-spin mx-auto text-accent" />
-            <p className="text-secondary mt-2">Loading analysis results...</p>
+          <div className="text-center py-8 glass-card neon-border">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-accent neon-text" />
+            <p className="text-accent font-mono mt-2">{'>'} LOADING ANALYSIS RESULTS...</p>
           </div>
         )}
 
         {currentAnalysis && currentAnalysis.themes && (
           <div className="space-y-8">
-            <div className="text-center">
-              <h4 className="text-2xl font-playfair font-semibold text-primary mb-2">
-                Analysis Results
+            <div className="text-center glass-card p-8 neon-border">
+              <h4 className="text-3xl font-cyber font-bold text-primary neon-text mb-4">
+                ANALYSIS RESULTS
               </h4>
               {currentAnalysis.title && (
-                <p className="text-lg text-secondary">
-                  {currentAnalysis.title}
-                  {currentAnalysis.author && ` by ${currentAnalysis.author}`}
+                <p className="text-lg font-mono text-accent">
+                  {'>'} {currentAnalysis.title}
+                  {currentAnalysis.author && ` [AUTHOR: ${currentAnalysis.author}]`}
                 </p>
               )}
             </div>
