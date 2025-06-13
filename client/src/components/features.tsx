@@ -35,7 +35,7 @@ export default function Features() {
           <h3 className="text-3xl font-playfair font-semibold text-primary mb-4">
             Powered by Advanced AI
           </h3>
-          <p className="text-secondary text-lg max-w-2xl mx-auto">
+          <p className="text-lg max-w-2xl mx-auto text-[#2b3245]">
             Our sophisticated analysis engine combines natural language processing
             with literary scholarship
           </p>
