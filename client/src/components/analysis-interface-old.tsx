@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Search, Edit, Sparkles, Upload } from "lucide-react";
+import { Loader2, Search, Edit, Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ThemeCard from "./theme-card";
@@ -333,14 +333,10 @@ Instructions:
             </div>
 
             <Tabs defaultValue="text" className="w-full">
-              <TabsList className="grid w-full grid-cols-3 mb-8">
+              <TabsList className="grid w-full grid-cols-2 mb-8">
                 <TabsTrigger value="text" className="flex items-center gap-2">
                   <Edit className="h-4 w-4" />
                   Direct Text
-                </TabsTrigger>
-                <TabsTrigger value="upload" className="flex items-center gap-2">
-                  <Upload className="h-4 w-4" />
-                  Upload File
                 </TabsTrigger>
                 <TabsTrigger value="search" className="flex items-center gap-2">
                   <Search className="h-4 w-4" />
@@ -355,8 +351,8 @@ Instructions:
                   </Label>
                   <Textarea
                     id="sourceText"
-                    placeholder="Paste your text here for analysis. This could be a poem, short story excerpt, or any literary text you'd like to explore..."
-                    className="h-48 font-garamond text-base leading-relaxed resize-none"
+                    placeholder="Paste your text here for analysis. This could be a poem, short story excerpt, novel chapter, or any literary text you'd like to explore. There's no length limit - paste entire books, plays, or manuscripts..."
+                    className="h-96 font-garamond text-base leading-relaxed resize-y min-h-96 max-h-screen"
                     value={formData.sourceText}
                     onChange={(e) =>
                       setFormData({ ...formData, sourceText: e.target.value })
@@ -393,98 +389,7 @@ Instructions:
                 </div>
               </TabsContent>
 
-              <TabsContent value="upload" className="space-y-6">
-                {/* Instructions for PDF Users */}
-                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-blue-800 mb-2">For PDF Files</h3>
-                  <div className="text-sm text-blue-700 space-y-2">
-                    <p>If you have a PDF file, follow these steps:</p>
-                    <ol className="list-decimal list-inside space-y-1 ml-2">
-                      <li>Open your PDF in any PDF viewer</li>
-                      <li>Select all text content (Ctrl+A or Cmd+A)</li>
-                      <li>Copy the text (Ctrl+C or Cmd+C)</li>
-                      <li>Paste it into a text editor (Notepad, TextEdit, etc.)</li>
-                      <li>Save as a .txt file</li>
-                      <li>Upload the .txt file below</li>
-                    </ol>
-                  </div>
-                </div>
-
-                {/* PDF Converter Section */}
-                {showConverter && (
-                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 space-y-4">
-                    <h3 className="font-semibold text-blue-800">PDF to Text Converter</h3>
-                    <div className="space-y-4">
-                      <div className="bg-white p-4 rounded border">
-                        <h4 className="font-medium text-blue-800 mb-2">Option 1: Upload PDF File</h4>
-                        <Input
-                          type="file"
-                          accept=".pdf,.txt"
-                          onChange={(e) => {
-                            const file = e.target.files?.[0];
-                            if (file) {
-                              setSelectedPdfFile(file);
-                              handlePdfConvert(file);
-                            }
-                          }}
-                          className="mb-2"
-                        />
-                        <p className="text-xs text-blue-600">Upload your PDF or problem .txt file to get conversion instructions</p>
-                      </div>
-                      
-                      
-                      
-                      {convertedText && (
-                        <div className="space-y-3">
-                          <Button
-                            onClick={downloadTextFile}
-                            className="w-full bg-blue-600 hover:bg-blue-700"
-                          >
-                            Download Clean .txt File
-                          </Button>
-                          
-                          <div className="bg-green-100 p-3 rounded">
-                            <p className="text-sm text-green-800 font-medium">
-                              Next: Upload the downloaded .txt file using the file uploader below
-                            </p>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-
-                {/* Regular File Upload */}
-                <div>
-                  <Label className="text-sm font-semibold text-primary mb-2">
-                    Upload Text File for Analysis
-                  </Label>
-                  <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
-                    <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium">
-                        Upload a text file for analysis
-                      </p>
-                      <p className="text-xs text-muted-foreground">
-                        Supported formats: .txt, .md, .rtf, .csv, .json (Max 5MB)
-                      </p>
-                      <p className="text-xs text-blue-600 font-medium">
-                        For PDF files, use the converter tool above to create a .txt file
-                      </p>
-                    </div>
-                    <Input
-                      type="file"
-                      accept=".txt,.md,.rtf,.csv,.json"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file) {
-                          setSelectedFile(file);
-                        }
-                      }}
-                      className="mt-4"
-                    />
-                  </div>
-                  {selectedFile && (
+              <TabsContent value="search" className="space-y-6">
                     <div className="bg-muted p-3 rounded-lg space-y-2">
                       <p className="text-sm font-medium">Selected file:</p>
                       <p className="text-xs text-muted-foreground">{selectedFile.name}</p>
