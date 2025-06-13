@@ -159,25 +159,25 @@ export default function AnalysisInterface() {
             <div className="space-y-6">
               <div className="flex items-center justify-between mb-6 glass-morphism p-4 rounded-xl">
                 <div className="flex items-center space-x-3">
-                  <BookOpen className="h-5 w-5 text-primary" />
-                  <Label htmlFor="mode-toggle" className="text-base font-medium text-gray-700">
+                  <BookOpen className="h-5 w-5 text-white" />
+                  <Label htmlFor="mode-toggle" className="text-base font-medium text-white">
                     {isPoetryMode ? "Poetry Mode" : "Book Mode"}
                   </Label>
                 </div>
                 <div className="flex items-center space-x-3">
-                  <span className="text-sm text-gray-600">Book</span>
+                  <span className="text-sm text-white/80">Book</span>
                   <Switch
                     id="mode-toggle"
                     checked={isPoetryMode}
                     onCheckedChange={setIsPoetryMode}
                   />
-                  <span className="text-sm text-gray-600">Poetry</span>
+                  <span className="text-sm text-white/80">Poetry</span>
                 </div>
               </div>
               
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="title" className="text-base font-medium text-gray-700">
+                  <Label htmlFor="title" className="text-base font-medium text-white">
                     {isPoetryMode ? "Poem Title" : "Book/Chapter Title"} (Optional)
                   </Label>
                   <Input
@@ -187,11 +187,11 @@ export default function AnalysisInterface() {
                     onChange={(e) =>
                       setFormData({ ...formData, title: e.target.value })
                     }
-                    className="bg-white/80 backdrop-blur-sm border-gray-300 focus:border-primary focus:ring-primary"
+                    className="bg-white/90 backdrop-blur-sm border-white/30 text-gray-800 placeholder:text-gray-500 focus:border-white focus:ring-white/50"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="author" className="text-base font-medium text-gray-700">
+                  <Label htmlFor="author" className="text-base font-medium text-white">
                     {isPoetryMode ? "Poet" : "Author"} (Optional)
                   </Label>
                   <Input
@@ -201,7 +201,7 @@ export default function AnalysisInterface() {
                     onChange={(e) =>
                       setFormData({ ...formData, author: e.target.value })
                     }
-                    className="bg-white/80 backdrop-blur-sm border-gray-300 focus:border-primary focus:ring-primary"
+                    className="bg-white/90 backdrop-blur-sm border-white/30 text-gray-800 placeholder:text-gray-500 focus:border-white focus:ring-white/50"
                   />
                 </div>
               </div>
@@ -209,7 +209,7 @@ export default function AnalysisInterface() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <Label htmlFor="sourceText" className="text-base font-medium text-gray-700">
+                <Label htmlFor="sourceText" className="text-base font-medium text-white">
                   {isPoetryMode ? "Poetry Text" : "Book Text"}
                 </Label>
                 <Textarea
@@ -222,21 +222,21 @@ export default function AnalysisInterface() {
                   onChange={(e) =>
                     setFormData({ ...formData, sourceText: e.target.value })
                   }
-                  className="min-h-[200px] text-sm resize-y bg-white/80 backdrop-blur-sm border-gray-300 focus:border-primary focus:ring-primary"
+                  className="min-h-[200px] text-sm resize-y bg-white/90 backdrop-blur-sm border-white/30 text-gray-800 placeholder:text-gray-500 focus:border-white focus:ring-white/50"
                   required
                 />
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-white/80 mt-1">
                   Minimum 50 characters required
                 </p>
               </div>
 
               {/* Custom Themes Section */}
               <div className="space-y-4 glass-morphism p-6 rounded-xl">
-                <Label className="text-base font-medium text-gray-700 flex items-center">
-                  <Sparkles className="h-4 w-4 mr-2 text-primary" />
+                <Label className="text-base font-medium text-white flex items-center">
+                  <Sparkles className="h-4 w-4 mr-2 text-white" />
                   Custom Themes (Optional)
                 </Label>
-                <p className="text-sm text-gray-600">
+                <p className="text-sm text-white/80">
                   Add specific themes you want the AI to focus on during analysis.
                 </p>
                 
@@ -246,14 +246,14 @@ export default function AnalysisInterface() {
                     value={newTheme}
                     onChange={(e) => setNewTheme(e.target.value)}
                     onKeyPress={(e) => e.key === "Enter" && e.preventDefault()}
-                    className="bg-white/80 backdrop-blur-sm border-gray-300 focus:border-primary focus:ring-primary"
+                    className="bg-white/90 backdrop-blur-sm border-white/30 text-gray-800 placeholder:text-gray-500 focus:border-white focus:ring-white/50"
                   />
                   <Button
                     type="button"
                     onClick={addCustomTheme}
                     variant="outline"
                     disabled={!newTheme.trim()}
-                    className="border-primary text-primary hover:bg-primary hover:text-white"
+                    className="border-white text-white hover:bg-white hover:text-gray-800"
                   >
                     Add
                   </Button>
@@ -283,7 +283,7 @@ export default function AnalysisInterface() {
               {isAnalyzing && (
                 <div className="space-y-4 glass-morphism p-6 rounded-xl">
                   <Progress value={analysisProgress} className="w-full" />
-                  <p className="text-sm text-center text-gray-600">
+                  <p className="text-sm text-center text-white">
                     {analysisStatus || "Processing..."}
                   </p>
                 </div>
@@ -314,7 +314,7 @@ export default function AnalysisInterface() {
         {analysisLoading && (
           <div className="text-center py-8 modern-card">
             <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
-            <p className="text-gray-600 mt-2">Loading analysis results...</p>
+            <p className="text-gray-800 mt-2">Loading analysis results...</p>
           </div>
         )}
 
@@ -325,7 +325,7 @@ export default function AnalysisInterface() {
                 Analysis Results
               </h4>
               {currentAnalysis.title && (
-                <p className="text-lg text-gray-600">
+                <p className="text-lg text-gray-800">
                   {currentAnalysis.title}
                   {currentAnalysis.author && ` by ${currentAnalysis.author}`}
                 </p>
