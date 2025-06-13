@@ -358,21 +358,26 @@ For each quote, provide:
 Return this exact structure:
 {"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis of at least 3 sentences explaining the quote's significance, its connection to the theme, and deeper literary meaning.","lineNumbers":"1","technique":{"name":"technique1","description":"Detailed explanation of how this technique works in this specific quote and its effect."}},{"text":"quote2","context":"Another detailed analysis of at least 3 sentences.","lineNumbers":"2","technique":{"name":"technique2","description":"Detailed technique explanation."}},{"text":"quote3","context":"Detailed analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Detailed technique explanation."}},{"text":"quote4","context":"Detailed analysis.","lineNumbers":"4","technique":{"name":"technique4","description":"Detailed technique explanation."}},{"text":"quote5","context":"Detailed analysis.","lineNumbers":"5","technique":{"name":"technique5","description":"Detailed technique explanation."}}]}]}`;
 
-    const response = await openai.chat.completions.create({
-      model: "meta-llama/llama-3.1-8b-instruct:free",
-      messages: [
-        {
-          role: "system",
-          content: "You are a literary analysis expert. Analyze texts to identify themes, extract supporting quotes, and explain literary techniques. CRITICAL: Each theme must have exactly 5 quotes, and each quote must have its own technique embedded within it. Always respond with valid JSON following the exact structure provided."
-        },
-        {
-          role: "user",
-          content: prompt
-        }
-      ],
-      temperature: 0.7,
-      max_tokens: 1500,
-    });
+    const response = await Promise.race([
+      openai.chat.completions.create({
+        model: "meta-llama/llama-3.1-8b-instruct:free",
+        messages: [
+          {
+            role: "system",
+            content: "You are a literary analysis expert. Analyze texts to identify themes, extract supporting quotes, and explain literary techniques. CRITICAL: Each theme must have exactly 5 quotes, and each quote must have its own technique embedded within it. Always respond with valid JSON following the exact structure provided."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        temperature: 0.7,
+        max_tokens: 1500,
+      }),
+      new Promise((_, reject) => 
+        setTimeout(() => reject(new Error('Request timeout')), 30000)
+      )
+    ]) as any;
 
     let content = response.choices[0].message.content || "{}";
     
