@@ -151,22 +151,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Search poems endpoint
-  app.get("/api/search", async (req, res) => {
-    try {
-      const query = req.query.q as string;
-      
-      if (!query || query.trim().length < 2) {
-        return res.json([]);
-      }
-
-      const results = await searchPoetryDB(query);
-      res.json(results);
-    } catch (error) {
-      console.error('Search error:', error);
-      res.status(500).json({ error: 'Search failed' });
-    }
-  });
+  // Removed poetry search endpoint
 
   // File upload endpoint
   app.post("/api/upload", upload.single('file'), async (req, res) => {
@@ -470,43 +455,4 @@ function mergeThemes(allThemes: Theme[]): Theme[] {
   }));
 }
 
-async function searchPoetryDB(query: string): Promise<any[]> {
-  try {
-    const searchPromises = [
-      fetch(`https://poetrydb.org/title/${encodeURIComponent(query)}`),
-      fetch(`https://poetrydb.org/author/${encodeURIComponent(query)}`)
-    ];
-    
-    const responses = await Promise.allSettled(searchPromises);
-    let allResults: any[] = [];
-    
-    for (const response of responses) {
-      if (response.status === 'fulfilled' && response.value.ok) {
-        try {
-          const data = await response.value.json();
-          if (Array.isArray(data)) {
-            allResults = [...allResults, ...data];
-          }
-        } catch (e) {
-          console.warn('Failed to parse search response:', e);
-        }
-      }
-    }
-    
-    // Remove duplicates and limit results
-    const uniqueResults = allResults.filter((poem, index, arr) => 
-      index === arr.findIndex(p => p.title === poem.title && p.author === poem.author)
-    ).slice(0, 10);
-    
-    return uniqueResults.map(poem => ({
-      title: poem.title,
-      author: poem.author,
-      lines: poem.lines || [],
-      linecount: poem.linecount || poem.lines?.length || 0
-    }));
-    
-  } catch (error) {
-    console.error('Poetry search failed:', error);
-    return [];
-  }
-}
+// Removed searchPoetryDB function
