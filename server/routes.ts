@@ -55,7 +55,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { title, author, sourceText, customThemes } = analyzeRequestSchema.parse(req.body);
 
-      // Call Groq to analyze the text
+      // Call OpenRouter to analyze the text
       const themes = await analyzeTextWithOpenRouter(sourceText, customThemes);
       
       // Store the analysis
@@ -223,7 +223,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const customThemes = req.body.customThemes ? 
         JSON.parse(req.body.customThemes) : undefined;
 
-      const themes = await analyzeTextWithGroq(textForAnalysis, customThemes);
+      const themes = await analyzeTextWithOpenRouter(textForAnalysis, customThemes);
       
       const analysis = await storage.createAnalysis({
         title: req.body.title || req.file.originalname.replace(/\.[^/.]+$/, ""),
@@ -306,9 +306,9 @@ async function analyzeTextWithOpenRouter(sourceText: string, customThemes?: stri
     console.log(`First 100 chars being analyzed: "${sourceText.substring(0, 100)}..."`);
     
     // If text is too large, split into chunks
-    if (estimatedTokens > 4000) {
+    if (estimatedTokens > 1500) {
       console.log('Text too large, splitting into chunks...');
-      const chunks = splitTextIntoChunks(sourceText, 3500);
+      const chunks = splitTextIntoChunks(sourceText, 1200);
       console.log(`Split into ${chunks.length} chunks`);
       
       const allThemes: Theme[] = [];
@@ -359,7 +359,7 @@ Return this exact structure:
 {"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis of at least 3 sentences explaining the quote's significance, its connection to the theme, and deeper literary meaning.","lineNumbers":"1","technique":{"name":"technique1","description":"Detailed explanation of how this technique works in this specific quote and its effect."}},{"text":"quote2","context":"Another detailed analysis of at least 3 sentences.","lineNumbers":"2","technique":{"name":"technique2","description":"Detailed technique explanation."}},{"text":"quote3","context":"Detailed analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Detailed technique explanation."}},{"text":"quote4","context":"Detailed analysis.","lineNumbers":"4","technique":{"name":"technique4","description":"Detailed technique explanation."}},{"text":"quote5","context":"Detailed analysis.","lineNumbers":"5","technique":{"name":"technique5","description":"Detailed technique explanation."}}]}]}`;
 
     const response = await openai.chat.completions.create({
-      model: "anthropic/claude-3.5-sonnet",
+      model: "meta-llama/llama-3.1-8b-instruct:free",
       messages: [
         {
           role: "system",
@@ -371,7 +371,7 @@ Return this exact structure:
         }
       ],
       temperature: 0.7,
-      max_tokens: 6000,
+      max_tokens: 1500,
     });
 
     let content = response.choices[0].message.content || "{}";
