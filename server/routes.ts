@@ -360,7 +360,7 @@ Return this exact structure:
 
     const response = await Promise.race([
       openai.chat.completions.create({
-        model: "meta-llama/llama-3.1-8b-instruct:free",
+        model: "google/gemini-2.0-flash-exp:free",
         messages: [
           {
             role: "system",
@@ -375,7 +375,7 @@ Return this exact structure:
         max_tokens: 1500,
       }),
       new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Request timeout')), 30000)
+        setTimeout(() => reject(new Error('Request timeout')), 60000)
       )
     ]) as any;
 
