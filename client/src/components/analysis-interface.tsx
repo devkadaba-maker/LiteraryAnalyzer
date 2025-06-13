@@ -157,52 +157,51 @@ export default function AnalysisInterface() {
             </div>
 
             <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6 glass-card p-4 neon-border">
+              <div className="flex items-center justify-between mb-6 glass-morphism p-4 rounded-xl">
                 <div className="flex items-center space-x-3">
-                  <BookOpen className="h-5 w-5 text-accent neon-text" />
-                  <Label htmlFor="mode-toggle" className="text-base font-cyber font-medium text-accent">
-                    {isPoetryMode ? "POETRY MODE" : "BOOK MODE"}
+                  <BookOpen className="h-5 w-5 text-primary" />
+                  <Label htmlFor="mode-toggle" className="text-base font-medium text-gray-700">
+                    {isPoetryMode ? "Poetry Mode" : "Book Mode"}
                   </Label>
                 </div>
                 <div className="flex items-center space-x-3">
-                  <span className="text-sm font-mono text-secondary">BOOK</span>
+                  <span className="text-sm text-gray-600">Book</span>
                   <Switch
                     id="mode-toggle"
                     checked={isPoetryMode}
                     onCheckedChange={setIsPoetryMode}
-                    className="neon-glow"
                   />
-                  <span className="text-sm font-mono text-secondary">POETRY</span>
+                  <span className="text-sm text-gray-600">Poetry</span>
                 </div>
               </div>
               
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="title" className="text-base font-cyber font-medium text-accent">
-                    {isPoetryMode ? "POEM TITLE" : "BOOK/CHAPTER TITLE"} [OPTIONAL]
+                  <Label htmlFor="title" className="text-base font-medium text-gray-700">
+                    {isPoetryMode ? "Poem Title" : "Book/Chapter Title"} (Optional)
                   </Label>
                   <Input
                     id="title"
-                    placeholder={isPoetryMode ? "Enter poem title..." : "Enter book or chapter title..."}
+                    placeholder={isPoetryMode ? "Enter poem title" : "Enter book or chapter title"}
                     value={formData.title}
                     onChange={(e) =>
                       setFormData({ ...formData, title: e.target.value })
                     }
-                    className="glass-card neon-border font-mono focus:neon-glow"
+                    className="bg-white/80 backdrop-blur-sm border-gray-300 focus:border-primary focus:ring-primary"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="author" className="text-base font-cyber font-medium text-accent">
-                    {isPoetryMode ? "POET" : "AUTHOR"} [OPTIONAL]
+                  <Label htmlFor="author" className="text-base font-medium text-gray-700">
+                    {isPoetryMode ? "Poet" : "Author"} (Optional)
                   </Label>
                   <Input
                     id="author"
-                    placeholder={isPoetryMode ? "Enter poet name..." : "Enter author name..."}
+                    placeholder={isPoetryMode ? "Enter poet name" : "Enter author name"}
                     value={formData.author}
                     onChange={(e) =>
                       setFormData({ ...formData, author: e.target.value })
                     }
-                    className="glass-card neon-border font-mono focus:neon-glow"
+                    className="bg-white/80 backdrop-blur-sm border-gray-300 focus:border-primary focus:ring-primary"
                   />
                 </div>
               </div>
@@ -210,35 +209,35 @@ export default function AnalysisInterface() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <Label htmlFor="sourceText" className="text-base font-cyber font-medium text-accent">
-                  {isPoetryMode ? "POETRY TEXT" : "BOOK TEXT"} [REQUIRED]
+                <Label htmlFor="sourceText" className="text-base font-medium text-gray-700">
+                  {isPoetryMode ? "Poetry Text" : "Book Text"}
                 </Label>
                 <Textarea
                   id="sourceText"
                   placeholder={isPoetryMode 
-                    ? "> Paste or type your poem here..." 
-                    : "> Paste or type your book excerpt here..."
+                    ? "Paste or type your poem here..." 
+                    : "Paste or type your book excerpt here..."
                   }
                   value={formData.sourceText}
                   onChange={(e) =>
                     setFormData({ ...formData, sourceText: e.target.value })
                   }
-                  className="min-h-[200px] font-mono text-sm resize-y glass-card neon-border focus:neon-glow circuit-pattern"
+                  className="min-h-[200px] text-sm resize-y bg-white/80 backdrop-blur-sm border-gray-300 focus:border-primary focus:ring-primary"
                   required
                 />
-                <p className="text-xs font-mono text-accent mt-1">
-                  {'>'} Minimum 50 characters required for neural processing
+                <p className="text-xs text-gray-500 mt-1">
+                  Minimum 50 characters required
                 </p>
               </div>
 
               {/* Custom Themes Section */}
-              <div className="space-y-4 glass-card p-6 neon-border">
-                <Label className="text-base font-cyber font-medium text-accent flex items-center">
-                  <Sparkles className="h-4 w-4 mr-2 text-accent neon-text" />
-                  CUSTOM THEMES [OPTIONAL]
+              <div className="space-y-4 glass-morphism p-6 rounded-xl">
+                <Label className="text-base font-medium text-gray-700 flex items-center">
+                  <Sparkles className="h-4 w-4 mr-2 text-primary" />
+                  Custom Themes (Optional)
                 </Label>
-                <p className="text-sm font-mono text-secondary">
-                  {'>'} Specify themes for focused neural analysis
+                <p className="text-sm text-gray-600">
+                  Add specific themes you want the AI to focus on during analysis.
                 </p>
                 
                 <div className="flex gap-2">
@@ -247,16 +246,16 @@ export default function AnalysisInterface() {
                     value={newTheme}
                     onChange={(e) => setNewTheme(e.target.value)}
                     onKeyPress={(e) => e.key === "Enter" && e.preventDefault()}
-                    className="glass-card neon-border font-mono focus:neon-glow"
+                    className="bg-white/80 backdrop-blur-sm border-gray-300 focus:border-primary focus:ring-primary"
                   />
                   <Button
                     type="button"
                     onClick={addCustomTheme}
                     variant="outline"
                     disabled={!newTheme.trim()}
-                    className="glass-card neon-border font-cyber hover:neon-glow"
+                    className="border-primary text-primary hover:bg-primary hover:text-white"
                   >
-                    ADD
+                    Add
                   </Button>
                 </div>
 
@@ -282,10 +281,10 @@ export default function AnalysisInterface() {
               </div>
 
               {isAnalyzing && (
-                <div className="space-y-4 glass-card p-6 neon-border">
-                  <Progress value={analysisProgress} className="w-full neon-glow" />
-                  <p className="text-sm text-center font-mono text-accent">
-                    {'>'} {analysisStatus || "NEURAL PROCESSING..."}
+                <div className="space-y-4 glass-morphism p-6 rounded-xl">
+                  <Progress value={analysisProgress} className="w-full" />
+                  <p className="text-sm text-center text-gray-600">
+                    {analysisStatus || "Processing..."}
                   </p>
                 </div>
               )}
@@ -293,17 +292,17 @@ export default function AnalysisInterface() {
               <Button
                 type="submit"
                 disabled={isAnalyzing}
-                className="w-full glass-card neon-border font-cyber font-bold py-4 text-lg hover:neon-glow scan-animation"
+                className="w-full gradient-accent text-white font-medium py-4 text-lg hover:opacity-90 transition-opacity rounded-xl shadow-lg"
               >
                 {isAnalyzing ? (
                   <>
                     <Loader2 className="h-5 w-5 mr-3 animate-spin" />
-                    ANALYZING...
+                    Analyzing...
                   </>
                 ) : (
                   <>
                     <Edit className="h-5 w-5 mr-3" />
-                    INITIATE {isPoetryMode ? "POETRY" : "TEXT"} ANALYSIS
+                    Analyze {isPoetryMode ? "Poetry" : "Text"}
                   </>
                 )}
               </Button>
@@ -313,22 +312,22 @@ export default function AnalysisInterface() {
 
         {/* Analysis Results */}
         {analysisLoading && (
-          <div className="text-center py-8 glass-card neon-border">
-            <Loader2 className="h-8 w-8 animate-spin mx-auto text-accent neon-text" />
-            <p className="text-accent font-mono mt-2">{'>'} LOADING ANALYSIS RESULTS...</p>
+          <div className="text-center py-8 modern-card">
+            <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+            <p className="text-gray-600 mt-2">Loading analysis results...</p>
           </div>
         )}
 
         {currentAnalysis && currentAnalysis.themes && (
           <div className="space-y-8">
-            <div className="text-center glass-card p-8 neon-border">
-              <h4 className="text-3xl font-cyber font-bold text-primary neon-text mb-4">
-                ANALYSIS RESULTS
+            <div className="text-center modern-card p-8">
+              <h4 className="text-3xl font-bold gradient-text mb-4">
+                Analysis Results
               </h4>
               {currentAnalysis.title && (
-                <p className="text-lg font-mono text-accent">
-                  {'>'} {currentAnalysis.title}
-                  {currentAnalysis.author && ` [AUTHOR: ${currentAnalysis.author}]`}
+                <p className="text-lg text-gray-600">
+                  {currentAnalysis.title}
+                  {currentAnalysis.author && ` by ${currentAnalysis.author}`}
                 </p>
               )}
             </div>

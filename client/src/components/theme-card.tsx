@@ -8,26 +8,16 @@ interface ThemeCardProps {
 }
 
 export default function ThemeCard({ theme, index }: ThemeCardProps) {
-  const neonColors = [
-    "from-cyan-400 to-blue-500",
-    "from-purple-400 to-pink-500", 
-    "from-green-400 to-cyan-500",
-    "from-orange-400 to-red-500",
-    "from-violet-400 to-purple-500",
-    "from-pink-400 to-rose-500",
+  const modernColors = [
+    "from-blue-500 to-purple-600",
+    "from-purple-500 to-pink-600", 
+    "from-green-500 to-blue-600",
+    "from-orange-500 to-red-600",
+    "from-violet-500 to-purple-600",
+    "from-pink-500 to-rose-600",
   ];
 
-  const glowColors = [
-    "shadow-cyan-500/50",
-    "shadow-purple-500/50",
-    "shadow-green-500/50", 
-    "shadow-orange-500/50",
-    "shadow-violet-500/50",
-    "shadow-pink-500/50",
-  ];
-
-  const gradientClass = neonColors[index % neonColors.length];
-  const glowClass = glowColors[index % glowColors.length];
+  const gradientClass = modernColors[index % modernColors.length];
 
   return (
     <Card className={`glass-card neon-border scan-animation overflow-hidden ${glowClass} shadow-2xl`}>
