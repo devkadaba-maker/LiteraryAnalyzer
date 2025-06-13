@@ -2,11 +2,12 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { analyzeRequestSchema, themeSchema, type Theme } from "@shared/schema";
-import Groq from "groq-sdk";
+import { OpenAI } from "openai";
 import multer from "multer";
 
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY || "",
+const openai = new OpenAI({
+  apiKey: process.env.OPENROUTER_API_KEY || "",
+  baseURL: "https://openrouter.ai/api/v1",
 });
 
 const THEME_COLORS = [
@@ -55,7 +56,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { title, author, sourceText, customThemes } = analyzeRequestSchema.parse(req.body);
 
       // Call Groq to analyze the text
-      const themes = await analyzeTextWithGroq(sourceText, customThemes);
+      const themes = await analyzeTextWithOpenRouter(sourceText, customThemes);
       
       // Store the analysis
       const analysis = await storage.createAnalysis({
@@ -111,8 +112,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Call Groq to analyze the poem
-      const themes = await analyzeTextWithGroq(sourceText);
+      // Call OpenRouter to analyze the poem
+      const themes = await analyzeTextWithOpenRouter(sourceText);
       
       // Store the analysis
       const analysis = await storage.createAnalysis({
@@ -298,7 +299,7 @@ function splitTextIntoChunks(text: string, maxTokens: number = 4000): string[] {
   return chunks;
 }
 
-async function analyzeTextWithGroq(sourceText: string, customThemes?: string[]): Promise<Theme[]> {
+async function analyzeTextWithOpenRouter(sourceText: string, customThemes?: string[]): Promise<Theme[]> {
   try {
     const estimatedTokens = estimateTokenCount(sourceText);
     console.log(`Text analysis starting - length: ${sourceText.length} characters, estimated tokens: ${estimatedTokens}`);
@@ -357,8 +358,8 @@ For each quote, provide:
 Return this exact structure:
 {"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis of at least 3 sentences explaining the quote's significance, its connection to the theme, and deeper literary meaning.","lineNumbers":"1","technique":{"name":"technique1","description":"Detailed explanation of how this technique works in this specific quote and its effect."}},{"text":"quote2","context":"Another detailed analysis of at least 3 sentences.","lineNumbers":"2","technique":{"name":"technique2","description":"Detailed technique explanation."}},{"text":"quote3","context":"Detailed analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Detailed technique explanation."}},{"text":"quote4","context":"Detailed analysis.","lineNumbers":"4","technique":{"name":"technique4","description":"Detailed technique explanation."}},{"text":"quote5","context":"Detailed analysis.","lineNumbers":"5","technique":{"name":"technique5","description":"Detailed technique explanation."}}]}]}`;
 
-    const response = await groq.chat.completions.create({
-      model: "llama-3.1-8b-instant",
+    const response = await openai.chat.completions.create({
+      model: "anthropic/claude-3.5-sonnet",
       messages: [
         {
           role: "system",
