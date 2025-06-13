@@ -371,19 +371,19 @@ Instructions:
               </TabsContent>
 
               <TabsContent value="upload" className="space-y-6">
-                {/* PDF Conversion Notice */}
-                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-yellow-800 mb-2">PDF Files Not Supported</h3>
-                  <p className="text-sm text-yellow-700 mb-3">
-                    This file upload does not support PDF files directly. If you have a PDF, please use our converter below to convert it to a .txt file first.
+                {/* PDF Support Notice */}
+                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-green-800 mb-2">PDF Files Now Supported!</h3>
+                  <p className="text-sm text-green-700 mb-3">
+                    You can now upload PDF files directly. The system will automatically extract text content for analysis.
                   </p>
                   <Button
                     onClick={() => setShowConverter(!showConverter)}
                     variant="outline"
                     size="sm"
-                    className="bg-yellow-100 border-yellow-300 text-yellow-800 hover:bg-yellow-200"
+                    className="bg-green-100 border-green-300 text-green-800 hover:bg-green-200"
                   >
-                    {showConverter ? "Hide" : "Show"} PDF Converter
+                    {showConverter ? "Hide" : "Show"} Manual PDF Converter (Optional)
                   </Button>
                 </div>
 
@@ -453,15 +453,15 @@ Instructions:
                         Upload a text file for analysis
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Supported formats: .txt, .md, .rtf, .csv, .json (Max 5MB)
+                        Supported formats: .txt, .md, .rtf, .csv, .json, .pdf (Max 5MB)
                       </p>
-                      <p className="text-xs text-red-600 font-medium">
-                        PDF files are NOT supported - use converter above
+                      <p className="text-xs text-green-600 font-medium">
+                        PDF files are now supported with automatic text extraction
                       </p>
                     </div>
                     <Input
                       type="file"
-                      accept=".txt,.md,.rtf,.csv,.json"
+                      accept=".txt,.md,.rtf,.csv,.json,.pdf"
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file) {
@@ -505,7 +505,7 @@ Instructions:
                             console.error('Debug error:', error);
                             toast({
                               title: "Debug Error",
-                              description: error.message,
+                              description: error instanceof Error ? error.message : 'Unknown error',
                               variant: "destructive",
                             });
                           }

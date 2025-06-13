@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { analyzeRequestSchema, themeSchema, type Theme } from "@shared/schema";
 import Groq from "groq-sdk";
 import multer from "multer";
+
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY || "",
 });
@@ -30,9 +31,10 @@ const upload = multer({
       'application/rtf',
       'text/rtf',
       'text/csv',
-      'application/json'
+      'application/json',
+      'application/pdf'
     ];
-    const allowedExtensions = ['.txt', '.md', '.rtf', '.csv', '.json'];
+    const allowedExtensions = ['.txt', '.md', '.rtf', '.csv', '.json', '.pdf'];
     
     const hasValidMimeType = allowedMimeTypes.includes(file.mimetype);
     const hasValidExtension = allowedExtensions.some(ext => 
@@ -42,7 +44,7 @@ const upload = multer({
     if (hasValidMimeType || hasValidExtension) {
       cb(null, true);
     } else {
-      cb(new Error('Only text files (.txt, .md, .rtf, .csv, .json) are allowed'));
+      cb(new Error('Only text files (.txt, .md, .rtf, .csv, .json, .pdf) are allowed'));
     }
   },
 });
@@ -178,8 +180,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log("File size:", req.file.size, "bytes");
       console.log("File mimetype:", req.file.mimetype);
       
-      // Extract text from file buffer
-      const fileText = req.file.buffer.toString('utf8');
+      let fileText: string;
+      
+      // Check if the file is actually a PDF (even if named .txt)
+      const isPDF = req.file.buffer.subarray(0, 4).toString() === '%PDF';
+      
+      if (isPDF) {
+        console.log("Detected PDF file, extracting text...");
+        try {
+          const pdfParseModule = await import('pdf-parse');
+          const pdfParse = pdfParseModule.default;
+          const pdfData = await pdfParse(req.file.buffer);
+          fileText = pdfData.text;
+          console.log("PDF text extracted successfully");
+        } catch (pdfError) {
+          console.error("PDF parsing failed:", pdfError);
+          return res.status(400).json({ 
+            message: "Failed to extract text from PDF file. Please convert to plain text format." 
+          });
+        }
+      } else {
+        // Extract text from regular text file
+        fileText = req.file.buffer.toString('utf8');
+      }
       
       console.log("Extracted text length:", fileText.length, "characters");
       console.log("First 200 characters of extracted text:", fileText.substring(0, 200));
