@@ -138,11 +138,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       console.log("Processing file:", req.file.originalname);
+      console.log("File size:", req.file.size, "bytes");
+      console.log("File mimetype:", req.file.mimetype);
       
       // Extract text from file buffer
       const fileText = req.file.buffer.toString('utf8');
       
+      console.log("Extracted text length:", fileText.length, "characters");
+      console.log("First 200 characters of extracted text:", fileText.substring(0, 200));
+      
       if (fileText.trim().length < 100) {
+        console.log("File text too short:", fileText.trim().length, "characters");
         return res.status(400).json({ 
           message: "File contains insufficient text for analysis (minimum 100 characters)" 
         });
@@ -150,8 +156,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Use full text for analysis - chunking will handle large files
       const textForAnalysis = fileText;
-      
-      console.log("Extracted text length:", fileText.length, "characters");
 
       // Parse custom themes if provided
       const customThemes = req.body.customThemes ? 
@@ -236,7 +240,8 @@ function splitTextIntoChunks(text: string, maxTokens: number = 4000): string[] {
 async function analyzeTextWithGroq(sourceText: string, customThemes?: string[]): Promise<Theme[]> {
   try {
     const estimatedTokens = estimateTokenCount(sourceText);
-    console.log(`Text length: ${sourceText.length} characters, estimated tokens: ${estimatedTokens}`);
+    console.log(`Text analysis starting - length: ${sourceText.length} characters, estimated tokens: ${estimatedTokens}`);
+    console.log(`First 100 chars being analyzed: "${sourceText.substring(0, 100)}..."`);
     
     // If text is too large, split into chunks
     if (estimatedTokens > 4000) {
@@ -247,16 +252,23 @@ async function analyzeTextWithGroq(sourceText: string, customThemes?: string[]):
       const allThemes: Theme[] = [];
       
       for (let i = 0; i < chunks.length; i++) {
-        console.log(`Analyzing chunk ${i + 1}/${chunks.length}`);
+        console.log(`Analyzing chunk ${i + 1}/${chunks.length} (${chunks[i].length} chars)`);
         const chunkThemes = await analyzeChunk(chunks[i], customThemes, i + 1);
+        console.log(`Chunk ${i + 1} returned ${chunkThemes.length} themes`);
         allThemes.push(...chunkThemes);
       }
       
+      console.log(`Total themes before merging: ${allThemes.length}`);
       // Merge similar themes and consolidate quotes
-      return mergeThemes(allThemes);
+      const mergedThemes = mergeThemes(allThemes);
+      console.log(`Final merged themes: ${mergedThemes.length}`);
+      return mergedThemes;
     } else {
       // Analyze normally for smaller texts
-      return await analyzeChunk(sourceText, customThemes);
+      console.log('Text small enough for single analysis');
+      const themes = await analyzeChunk(sourceText, customThemes);
+      console.log(`Single analysis returned ${themes.length} themes`);
+      return themes;
     }
   } catch (error) {
     console.error("Groq analysis error:", error);
