@@ -148,8 +148,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      // Limit text size for analysis (first 15,000 characters)
-      const textForAnalysis = fileText.substring(0, 15000);
+      // Use full text for analysis - chunking will handle large files
+      const textForAnalysis = fileText;
       
       console.log("Extracted text length:", fileText.length, "characters");
 
@@ -205,15 +205,76 @@ export async function registerRoutes(app: Express): Promise<Server> {
   return httpServer;
 }
 
+// Function to estimate token count (approximate)
+function estimateTokenCount(text: string): number {
+  return Math.ceil(text.length / 4); // Rough estimate: 1 token ≈ 4 characters
+}
+
+// Function to split text into chunks
+function splitTextIntoChunks(text: string, maxTokens: number = 4000): string[] {
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+  const chunks: string[] = [];
+  let currentChunk = '';
+  
+  for (const sentence of sentences) {
+    const testChunk = currentChunk + sentence + '.';
+    if (estimateTokenCount(testChunk) > maxTokens && currentChunk.length > 0) {
+      chunks.push(currentChunk.trim());
+      currentChunk = sentence + '.';
+    } else {
+      currentChunk = testChunk;
+    }
+  }
+  
+  if (currentChunk.trim().length > 0) {
+    chunks.push(currentChunk.trim());
+  }
+  
+  return chunks;
+}
+
 async function analyzeTextWithGroq(sourceText: string, customThemes?: string[]): Promise<Theme[]> {
+  try {
+    const estimatedTokens = estimateTokenCount(sourceText);
+    console.log(`Text length: ${sourceText.length} characters, estimated tokens: ${estimatedTokens}`);
+    
+    // If text is too large, split into chunks
+    if (estimatedTokens > 4000) {
+      console.log('Text too large, splitting into chunks...');
+      const chunks = splitTextIntoChunks(sourceText, 3500);
+      console.log(`Split into ${chunks.length} chunks`);
+      
+      const allThemes: Theme[] = [];
+      
+      for (let i = 0; i < chunks.length; i++) {
+        console.log(`Analyzing chunk ${i + 1}/${chunks.length}`);
+        const chunkThemes = await analyzeChunk(chunks[i], customThemes, i + 1);
+        allThemes.push(...chunkThemes);
+      }
+      
+      // Merge similar themes and consolidate quotes
+      return mergeThemes(allThemes);
+    } else {
+      // Analyze normally for smaller texts
+      return await analyzeChunk(sourceText, customThemes);
+    }
+  } catch (error) {
+    console.error("Groq analysis error:", error);
+    throw new Error("Failed to analyze text with AI. Please check your API key and try again.");
+  }
+}
+
+async function analyzeChunk(sourceText: string, customThemes?: string[], chunkNumber?: number): Promise<Theme[]> {
   try {
     const customThemeInstructions = customThemes && customThemes.length > 0 
       ? `\n\nAdditionally, the user has requested analysis of these specific themes: ${customThemes.join(', ')}. Please include analysis of these themes if they are present in the text, along with other major themes you identify.`
       : '';
     
+    const chunkPrefix = chunkNumber ? `(Part ${chunkNumber} of larger text) ` : '';
+    
     const prompt = `Analyze this text and return ONLY valid JSON. Each theme needs exactly 5 quotes with detailed analysis.${customThemeInstructions}
 
-Text: "${sourceText}"
+Text: "${chunkPrefix}${sourceText}"
 
 For each quote, provide:
 - text: exact quote from the source
@@ -236,7 +297,7 @@ Return this exact structure:
         }
       ],
       temperature: 0.7,
-      max_tokens: 8000,
+      max_tokens: 6000,
     });
 
     let content = response.choices[0].message.content || "{}";
@@ -279,11 +340,44 @@ Return this exact structure:
 
     // Validate each theme
     return themesWithColors.map((theme: any) => themeSchema.parse(theme));
-    
   } catch (error) {
-    console.error("Groq analysis error:", error);
-    throw new Error("Failed to analyze text with AI. Please check your API key and try again.");
+    console.error("Chunk analysis error:", error);
+    throw new Error("Failed to analyze text chunk with AI.");
   }
+}
+
+// Function to merge themes from multiple chunks
+function mergeThemes(allThemes: Theme[]): Theme[] {
+  const mergedThemesMap = new Map<string, Theme>();
+  
+  for (const theme of allThemes) {
+    const key = theme.title.toLowerCase();
+    
+    if (mergedThemesMap.has(key)) {
+      // Merge quotes from similar themes
+      const existing = mergedThemesMap.get(key)!;
+      const allQuotes = [...existing.quotes, ...theme.quotes];
+      
+      // Take best 5 quotes (or limit to avoid too many)
+      const selectedQuotes = allQuotes.slice(0, 5);
+      
+      mergedThemesMap.set(key, {
+        ...existing,
+        quotes: selectedQuotes,
+        description: existing.description.length > theme.description.length ? existing.description : theme.description
+      });
+    } else {
+      mergedThemesMap.set(key, theme);
+    }
+  }
+  
+  // Convert back to array and add colors
+  const finalThemes = Array.from(mergedThemesMap.values()).map((theme, index) => ({
+    ...theme,
+    color: THEME_COLORS[index % THEME_COLORS.length]
+  }));
+  
+  return finalThemes;
 }
 
 // Search PoetryDB for poems

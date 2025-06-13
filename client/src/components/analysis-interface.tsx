@@ -506,32 +506,7 @@ Instructions:
                     />
                   </div>
                 </div>
-                {selectedFile && (
-                  <Button 
-                    onClick={() => {
-                      uploadFileMutation.mutate({
-                        file: selectedFile,
-                        title: formData.title,
-                        author: formData.author,
-                        customThemes: customThemes.length > 0 ? customThemes : undefined
-                      });
-                    }}
-                    disabled={uploadFileMutation.isPending}
-                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 text-[20px] font-bold"
-                  >
-                    {uploadFileMutation.isPending ? (
-                      <>
-                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        Analyzing...
-                      </>
-                    ) : (
-                      <>
-                        <Sparkles className="mr-2 h-5 w-5" />
-                        Analyze Literature
-                      </>
-                    )}
-                  </Button>
-                )}
+                
               </TabsContent>
 
               <TabsContent value="search" className="space-y-6">
