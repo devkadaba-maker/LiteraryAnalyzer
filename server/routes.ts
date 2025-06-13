@@ -266,7 +266,7 @@ ${themesList}
 
 Text: "${chunkPrefix}${sourceText}"
 
-You MUST create a separate theme analysis for each of the ${customThemes.length} themes listed above. For each theme, find 4-5 supporting quotes from the text.
+You MUST create a separate theme analysis for each of the ${customThemes.length} themes listed above. For each theme, find ALL possible supporting quotes from the text - extract as many relevant quotes as you can find (aim for 8-15 quotes per theme if the text supports it).
 
 For each quote, provide:
 - text: exact quote from the source
@@ -274,7 +274,7 @@ For each quote, provide:
 - technique: name and detailed description of the literary device used
 
 MANDATORY: Your response must include ALL ${customThemes.length} themes: ${customThemes.join(', ')}.
-Each theme must have its own separate entry with 4-5 quotes.
+Each theme must have its own separate entry with as many relevant quotes as possible (8-15 quotes per theme if available).
 
 Return ONLY valid JSON using this exact structure:
 {"themes":[{"id":"theme1","title":"${customThemes[0] || 'Theme 1'}","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}},{"text":"quote4","context":"Detailed analysis","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation"}}]}${customThemes.length > 1 ? `,{"id":"theme2","title":"${customThemes[1] || 'Theme 2'}","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}},{"text":"quote4","context":"Detailed analysis","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation"}}]}` : ''}]}`;
