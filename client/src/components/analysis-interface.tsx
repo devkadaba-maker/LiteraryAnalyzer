@@ -77,20 +77,36 @@ export default function AnalysisInterface() {
                 setAnalysisStatus(data.status || "");
               }
               
-              if (data.complete && data.analysis) {
-                setCurrentAnalysisId(data.analysis.id);
-                queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
-                toast({
-                  title: "Analysis Complete",
-                  description: "Your literary analysis has been generated successfully.",
-                });
-                
-                setTimeout(() => {
-                  const element = document.getElementById("analysisResults");
-                  if (element) {
-                    element.scrollIntoView({ behavior: "smooth", block: "start" });
+              if (data.complete && data.analysisId) {
+                // Fetch the completed analysis separately to avoid SSE size limits
+                try {
+                  const response = await fetch(`/api/analyses/${data.analysisId}`);
+                  if (response.ok) {
+                    const analysis = await response.json();
+                    setCurrentAnalysisId(analysis.id);
+                    queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
+                    toast({
+                      title: "Analysis Complete",
+                      description: "Your literary analysis has been generated successfully.",
+                    });
+                    
+                    setTimeout(() => {
+                      const element = document.getElementById("analysisResults");
+                      if (element) {
+                        element.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }
+                    }, 100);
+                  } else {
+                    throw new Error('Failed to fetch completed analysis');
                   }
-                }, 100);
+                } catch (fetchError) {
+                  console.error('Error fetching analysis:', fetchError);
+                  toast({
+                    title: "Analysis Completed",
+                    description: "Analysis finished but there was an issue displaying results. Please refresh the page.",
+                    variant: "destructive",
+                  });
+                }
               }
               
               if (data.error) {

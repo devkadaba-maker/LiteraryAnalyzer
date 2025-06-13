@@ -79,7 +79,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       };
 
       const sendComplete = (analysis: any) => {
-        res.write(`data: ${JSON.stringify({ type: 'complete', analysis })}\n\n`);
+        // For large analysis results, send a completion signal and store the result
+        res.write(`data: ${JSON.stringify({ type: 'complete', analysisId: analysis.id })}\n\n`);
         res.end();
       };
 
@@ -134,6 +135,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
           error: error instanceof Error ? error.message : 'Invalid request data' 
         });
       }
+    }
+  });
+
+  // Get analysis by ID endpoint
+  app.get("/api/analyses/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const analysis = await storage.getAnalysis(id);
+      
+      if (!analysis) {
+        return res.status(404).json({ error: 'Analysis not found' });
+      }
+      
+      res.json(analysis);
+    } catch (error) {
+      console.error('Get analysis error:', error);
+      res.status(500).json({ error: 'Failed to fetch analysis' });
     }
   });
 
