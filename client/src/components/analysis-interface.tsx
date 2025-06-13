@@ -259,7 +259,7 @@ export default function AnalysisInterface() {
                     {customThemes.map((theme, index) => (
                       <span
                         key={index}
-                        className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-accent/10 text-accent border border-accent/20"
+                        className="inline-flex items-center px-3 py-1 rounded-full text-sm bg-accent/10 border border-accent/20 text-[#2b3245]"
                       >
                         {theme}
                         <button
