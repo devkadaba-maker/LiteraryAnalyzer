@@ -165,7 +165,7 @@ export default function AnalysisInterface() {
                   </Label>
                 </div>
                 <div className="flex items-center space-x-3">
-                  <span className="text-sm text-white/80">Book</span>
+                  <span className="text-sm text-[#000000cc]">Book</span>
                   <Switch
                     id="mode-toggle"
                     checked={isPoetryMode}
