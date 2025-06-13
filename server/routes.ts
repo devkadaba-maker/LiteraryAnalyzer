@@ -31,10 +31,9 @@ const upload = multer({
       'application/rtf',
       'text/rtf',
       'text/csv',
-      'application/json',
-      'application/pdf'
+      'application/json'
     ];
-    const allowedExtensions = ['.txt', '.md', '.rtf', '.csv', '.json', '.pdf'];
+    const allowedExtensions = ['.txt', '.md', '.rtf', '.csv', '.json'];
     
     const hasValidMimeType = allowedMimeTypes.includes(file.mimetype);
     const hasValidExtension = allowedExtensions.some(ext => 
@@ -44,7 +43,7 @@ const upload = multer({
     if (hasValidMimeType || hasValidExtension) {
       cb(null, true);
     } else {
-      cb(new Error('Only text files (.txt, .md, .rtf, .csv, .json, .pdf) are allowed'));
+      cb(new Error('Only text files (.txt, .md, .rtf, .csv, .json) are allowed'));
     }
   },
 });
@@ -147,7 +146,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           buffer_length: req.file.buffer.length
         });
         
-        const text = req.file.buffer.toString('utf8');
+        let text: string;
+        
+        // Check if the file is actually a PDF (even if named .txt)
+        const isPDF = req.file.buffer.subarray(0, 4).toString() === '%PDF';
+        
+        if (isPDF) {
+          console.log("DEBUG: Detected PDF file - cannot extract text directly");
+          text = "PDF file detected - requires conversion to plain text format";
+        } else {
+          text = req.file.buffer.toString('utf8');
+        }
+        
         console.log("Text extracted:", text.length, "characters");
         console.log("First 500 chars:", text.substring(0, 500));
         
@@ -186,19 +196,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const isPDF = req.file.buffer.subarray(0, 4).toString() === '%PDF';
       
       if (isPDF) {
-        console.log("Detected PDF file, extracting text...");
-        try {
-          const pdfParseModule = await import('pdf-parse');
-          const pdfParse = pdfParseModule.default;
-          const pdfData = await pdfParse(req.file.buffer);
-          fileText = pdfData.text;
-          console.log("PDF text extracted successfully");
-        } catch (pdfError) {
-          console.error("PDF parsing failed:", pdfError);
-          return res.status(400).json({ 
-            message: "Failed to extract text from PDF file. Please convert to plain text format." 
-          });
-        }
+        console.log("Detected PDF file - requesting plain text conversion...");
+        return res.status(400).json({ 
+          message: "PDF files require conversion to plain text. Please save your PDF as a .txt file and upload again, or use our PDF converter tool above." 
+        });
       } else {
         // Extract text from regular text file
         fileText = req.file.buffer.toString('utf8');
