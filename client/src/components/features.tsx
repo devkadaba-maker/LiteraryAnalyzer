@@ -54,7 +54,7 @@ export default function Features() {
                 <h4 className="font-semibold text-primary mb-2">
                   {feature.title}
                 </h4>
-                <p className="text-secondary text-sm">{feature.description}</p>
+                <p className="text-sm text-[#2b3245]">{feature.description}</p>
               </div>
             );
           })}
