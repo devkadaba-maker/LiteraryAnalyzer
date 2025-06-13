@@ -171,7 +171,7 @@ export default function AnalysisInterface() {
                     checked={isPoetryMode}
                     onCheckedChange={setIsPoetryMode}
                   />
-                  <span className="text-sm text-white/80">Poetry</span>
+                  <span className="text-sm text-[#000000cc]">Poetry</span>
                 </div>
               </div>
               
