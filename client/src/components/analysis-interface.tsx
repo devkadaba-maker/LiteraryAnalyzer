@@ -394,142 +394,20 @@ Instructions:
               </TabsContent>
 
               <TabsContent value="upload" className="space-y-6">
-                {/* Quick Test */}
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-green-800 mb-2">Quick Test</h3>
-                  <p className="text-sm text-green-700 mb-3">
-                    Test the system with sample Romeo and Juliet text.
-                  </p>
-                  <Button
-                    onClick={() => {
-                      const sampleText = `ACT I
-SCENE I. Verona. A public place.
-
-Enter SAMPSON and GREGORY, of the house of Capulet, armed with swords and bucklers
-
-SAMPSON
-Gregory, o' my word, we'll not carry coals.
-
-GREGORY
-No, for then we should be colliers.
-
-SAMPSON
-I mean, an we be in choler, we'll draw.
-
-GREGORY
-Ay, while you live, draw your neck out o' the collar.
-
-SAMPSON
-I strike quickly, being moved.
-
-GREGORY
-But thou art not quickly moved to strike.
-
-SAMPSON
-A dog of the house of Montague moves me.
-
-GREGORY
-To move is to stir; and to be valiant is to stand:
-therefore, if thou art moved, thou dost run away.
-
-SAMPSON
-A pox on both your houses! They have made worms' meat of me: I have it,
-and soundly too: your houses!
-
-Enter BENVOLIO
-
-BENVOLIO
-Part, fools!
-Put up your swords; you know not what you do.
-
-Beats down their swords
-
-Enter TYBALT
-
-TYBALT
-What, art thou drawn among these heartless hinds?
-Turn thee, Benvolio, look upon thy death.
-
-BENVOLIO
-I do but keep the peace: put up thy sword,
-Or manage it to part these men with me.
-
-TYBALT
-What, drawn, and talk of peace! I hate the word,
-As I hate hell, all Montagues, and thee:
-Have at thee, coward!
-
-They fight
-
-Enter, several of both houses, who join the fray; then enter Citizens, with clubs and partisans
-
-First Citizen
-Clubs, bills, and partisans! strike! beat them down!
-
-Citizens
-Down with the Capulets! down with the Montagues!
-
-Enter CAPULET in his gown, and LADY CAPULET
-
-CAPULET
-What noise is this? Give me my long sword, ho!
-
-LADY CAPULET
-A crutch, a crutch! why call you for a sword?
-
-CAPULET
-My sword, I say! Old Montague is come,
-And flourishes his blade in spite of me.
-
-Enter MONTAGUE and LADY MONTAGUE
-
-MONTAGUE
-Thou villain Capulet,--Hold me not, let me go.
-
-LADY MONTAGUE
-Thou shalt not stir a foot to seek a foe.
-
-Enter PRINCE, with Attendants
-
-PRINCE
-Rebellious subjects, enemies to peace,
-Profaners of this neighbour-stained steel,--
-Will they not hear? What, ho! you men, you beasts,
-That quench the fire of your pernicious rage
-With purple fountains issuing from your veins,
-On pain of torture, from those bloody hands
-Throw your mistemper'd weapons to the ground,
-And hear the sentence of your moved prince.
-Three civil brawls, bred of an airy word,
-By thee, old Capulet, and Montague,
-Have thrice disturb'd the quiet of our streets,
-And made Verona's ancient citizens
-Cast by their grave beseeming ornaments,
-To wield old partisans, in hands as old,
-Canker'd with peace, to part your canker'd hate:
-If ever you disturb our streets again,
-Your lives shall pay the forfeit of the peace.`;
-                      
-                      // Create a blob and trigger download
-                      const blob = new Blob([sampleText], { type: 'text/plain' });
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement('a');
-                      a.href = url;
-                      a.download = 'romeo-and-juliet-sample.txt';
-                      document.body.appendChild(a);
-                      a.click();
-                      document.body.removeChild(a);
-                      URL.revokeObjectURL(url);
-                      
-                      toast({
-                        title: "Sample Text Downloaded",
-                        description: "Upload this file to test the analysis system.",
-                      });
-                    }}
-                    className="bg-green-600 hover:bg-green-700 text-white"
-                  >
-                    Download Sample Romeo & Juliet Text
-                  </Button>
+                {/* Instructions for PDF Users */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-blue-800 mb-2">For PDF Files</h3>
+                  <div className="text-sm text-blue-700 space-y-2">
+                    <p>If you have a PDF file, follow these steps:</p>
+                    <ol className="list-decimal list-inside space-y-1 ml-2">
+                      <li>Open your PDF in any PDF viewer</li>
+                      <li>Select all text content (Ctrl+A or Cmd+A)</li>
+                      <li>Copy the text (Ctrl+C or Cmd+C)</li>
+                      <li>Paste it into a text editor (Notepad, TextEdit, etc.)</li>
+                      <li>Save as a .txt file</li>
+                      <li>Upload the .txt file below</li>
+                    </ol>
+                  </div>
                 </div>
 
                 {/* PDF Converter Section */}
