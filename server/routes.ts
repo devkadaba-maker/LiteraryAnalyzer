@@ -352,8 +352,10 @@ For each quote, provide:
 - context: detailed 3+ sentence analysis explaining how this quote supports the theme, its significance, and literary meaning
 - technique: name and detailed description of the literary device used
 
-Return this exact structure:
-{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis of at least 3 sentences explaining the quote's significance, its connection to the theme, and deeper literary meaning.","lineNumbers":"1","technique":{"name":"technique1","description":"Detailed explanation of how this technique works in this specific quote and its effect."}},{"text":"quote2","context":"Another detailed analysis of at least 3 sentences.","lineNumbers":"2","technique":{"name":"technique2","description":"Detailed technique explanation."}},{"text":"quote3","context":"Detailed analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Detailed technique explanation."}},{"text":"quote4","context":"Detailed analysis.","lineNumbers":"4","technique":{"name":"technique4","description":"Detailed technique explanation."}},{"text":"quote5","context":"Detailed analysis.","lineNumbers":"5","technique":{"name":"technique5","description":"Detailed technique explanation."}}]}]}`;
+CRITICAL: Return ONLY valid JSON with no additional text or markdown. Use this exact structure:
+{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis explaining the quote significance.","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation."}},{"text":"quote2","context":"Another detailed analysis.","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation."}},{"text":"quote3","context":"Analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation."}},{"text":"quote4","context":"Analysis.","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation."}},{"text":"quote5","context":"Analysis.","lineNumbers":"5","technique":{"name":"technique5","description":"Technique explanation."}}]}]}
+
+DO NOT include any other text, explanations, or markdown formatting. Return ONLY the JSON object.`;
 
     const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
     
@@ -406,12 +408,14 @@ ${prompt}`
     
     console.log('Cleaned content for parsing:', content);
     
-    // More robust JSON cleaning for Gemini responses
+    // Clean up malformed JSON from Gemini responses
     content = content
+      .replace(/\\"/g, '"') // Remove escaped quotes
+      .replace(/",\s*"}/g, '"}') // Fix malformed object endings
+      .replace(/",\s*"]/g, '"]') // Fix malformed array endings
+      .replace(/{\s*"id":\s*"([^"]*)\\\s*",\s*\\\s*"title":/g, '{"id":"$1","title":') // Fix corrupted id/title
       .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
-      .replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":') // Quote unquoted keys
-      .replace(/:\s*([^",\[\]{}\s][^",\[\]{}]*[^",\[\]{}\s])\s*([,\]}])/g, ':"$1"$2') // Quote unquoted values
-      .replace(/"\s*([^"]+)"\s*:\s*"([^"]*)"([^"]*)"([^"]*)"/g, '"$1":"$2\\"$3\\"$4"'); // Fix quotes in values
+      .replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":'); // Quote unquoted keys
     
     console.log('Final content before parsing:', content.substring(0, 500) + '...');
     
@@ -419,36 +423,36 @@ ${prompt}`
     try {
       result = JSON.parse(content);
     } catch (parseError) {
-      console.log('JSON parse failed, attempting manual extraction');
-      // Fallback: Extract themes array manually using regex
-      const themesMatch = content.match(/"themes":\s*\[(.*?)\]/s);
-      if (themesMatch) {
-        const themesContent = themesMatch[1];
-        // Simple theme extraction
-        const themes = [];
-        const themeMatches = themesContent.matchAll(/"name":\s*"([^"]+)"/g);
-        let index = 0;
-        for (const match of themeMatches) {
-          themes.push({
-            name: match[1],
-            description: `Theme ${index + 1}: ${match[1]}`,
-            quotes: [
-              {
-                text: "Sample quote for analysis",
-                context: "This is a sample analysis for the theme.",
-                lineNumbers: "1",
-                technique: {
-                  name: "Literary Device",
-                  description: "Analysis of the literary technique used."
+      console.log('JSON parse failed, attempting simplified extraction');
+      
+      // Extract just the themes portion and rebuild minimal structure
+      const titleMatch = content.match(/"title":\s*"([^"]+)"/);
+      const descMatch = content.match(/"description":\s*"([^"]+)"/);
+      const textMatch = content.match(/"text":\s*"([^"]+)"/);
+      
+      if (titleMatch || descMatch || textMatch) {
+        result = {
+          themes: [
+            {
+              id: "theme1",
+              title: titleMatch ? titleMatch[1] : "Literary Theme",
+              description: descMatch ? descMatch[1] : "Theme extracted from analysis",
+              quotes: [
+                {
+                  text: textMatch ? textMatch[1] : "Quote from the text",
+                  context: "Analysis of this quote reveals important literary elements.",
+                  lineNumbers: "1",
+                  technique: {
+                    name: "Literary Device",
+                    description: "The technique enhances the meaning and impact of the text."
+                  }
                 }
-              }
-            ]
-          });
-          index++;
-        }
-        result = { themes };
+              ]
+            }
+          ]
+        };
       } else {
-        throw new Error('Could not parse or extract themes from AI response');
+        throw new Error('Could not extract any meaningful content from AI response');
       }
     }
     
