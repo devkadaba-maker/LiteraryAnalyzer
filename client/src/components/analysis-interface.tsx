@@ -5,9 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
-import { Loader2, Edit, Sparkles, BookOpen, Upload } from "lucide-react";
+import { Loader2, Edit, Sparkles, BookOpen } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import ThemeCard from "./theme-card";
@@ -130,44 +129,7 @@ export default function AnalysisInterface() {
     });
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    const formData = new FormData();
-    formData.append('file', file);
-
-    try {
-      const response = await fetch('/api/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error('File upload failed');
-      }
-
-      const result = await response.json();
-      
-      setFormData(prev => ({
-        ...prev,
-        sourceText: result.content,
-        title: result.title || prev.title,
-        author: result.author || prev.author,
-      }));
-
-      toast({
-        title: "File Uploaded",
-        description: "File content has been loaded successfully.",
-      });
-    } catch (error) {
-      toast({
-        title: "Upload Failed",
-        description: error instanceof Error ? error.message : "Failed to upload file",
-        variant: "destructive",
-      });
-    }
-  };
+  
 
   const addCustomTheme = () => {
     if (newTheme.trim() && !customThemes.includes(newTheme.trim())) {
@@ -181,103 +143,69 @@ export default function AnalysisInterface() {
   };
 
   return (
-    <section id="analyze" className="py-16 bg-white">
+    <section id="analyze" className="py-16 relative z-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="shadow-lg border border-gray-100 mb-12">
+        <Card className="glass-card neon-border scan-animation mb-12">
           <CardContent className="p-8">
             <div className="text-center mb-8">
               <h3 className="text-3xl font-playfair font-semibold text-primary mb-3">
                 Literary Analysis
               </h3>
               <p className="text-secondary text-lg">
-                Enter your text or upload a file to begin analysis
+                Enter your text to begin analysis
               </p>
             </div>
 
-            <Tabs defaultValue="direct" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="direct">Direct Text</TabsTrigger>
-                <TabsTrigger value="file">Upload File</TabsTrigger>
-              </TabsList>
-
-              <TabsContent value="direct" className="space-y-6">
-                <div className="flex items-center justify-between mb-6">
-                  <div className="flex items-center space-x-3">
-                    <BookOpen className="h-5 w-5 text-primary" />
-                    <Label htmlFor="mode-toggle" className="text-base font-medium text-secondary">
-                      {isPoetryMode ? "Poetry Mode" : "Book Mode"}
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-3">
-                    <span className="text-sm text-secondary">Book</span>
-                    <Switch
-                      id="mode-toggle"
-                      checked={isPoetryMode}
-                      onCheckedChange={setIsPoetryMode}
-                    />
-                    <span className="text-sm text-secondary">Poetry</span>
-                  </div>
+            <div className="space-y-6">
+              <div className="flex items-center justify-between mb-6">
+                <div className="flex items-center space-x-3">
+                  <BookOpen className="h-5 w-5 text-primary" />
+                  <Label htmlFor="mode-toggle" className="text-base font-medium text-secondary">
+                    {isPoetryMode ? "Poetry Mode" : "Book Mode"}
+                  </Label>
                 </div>
-                
-                <div className="space-y-4">
-                  <div>
-                    <Label htmlFor="title" className="text-base font-medium text-secondary">
-                      {isPoetryMode ? "Poem Title" : "Book/Chapter Title"} (Optional)
-                    </Label>
-                    <Input
-                      id="title"
-                      placeholder={isPoetryMode ? "Enter poem title" : "Enter book or chapter title"}
-                      value={formData.title}
-                      onChange={(e) =>
-                        setFormData({ ...formData, title: e.target.value })
-                      }
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="author" className="text-base font-medium text-secondary">
-                      {isPoetryMode ? "Poet" : "Author"} (Optional)
-                    </Label>
-                    <Input
-                      id="author"
-                      placeholder={isPoetryMode ? "Enter poet name" : "Enter author name"}
-                      value={formData.author}
-                      onChange={(e) =>
-                        setFormData({ ...formData, author: e.target.value })
-                      }
-                    />
-                  </div>
-                </div>
-              </TabsContent>
-
-              <TabsContent value="file" className="space-y-6">
-                <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-accent transition-colors">
-                  <Upload className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                  <h4 className="text-lg font-medium text-secondary mb-2">
-                    Upload Literary Text
-                  </h4>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Supported formats: TXT, MD, RTF, CSV, JSON (Max 5MB)
-                  </p>
-                  <input
-                    type="file"
-                    accept=".txt,.md,.rtf,.csv,.json"
-                    onChange={handleFileUpload}
-                    className="hidden"
-                    id="file-upload"
+                <div className="flex items-center space-x-3">
+                  <span className="text-sm text-secondary">Book</span>
+                  <Switch
+                    id="mode-toggle"
+                    checked={isPoetryMode}
+                    onCheckedChange={setIsPoetryMode}
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => document.getElementById('file-upload')?.click()}
-                    className="border-accent text-accent hover:bg-accent hover:text-white"
-                  >
-                    Choose File
-                  </Button>
+                  <span className="text-sm text-secondary">Poetry</span>
                 </div>
-              </TabsContent>
-            </Tabs>
+              </div>
+              
+              <div className="space-y-4">
+                <div>
+                  <Label htmlFor="title" className="text-base font-medium text-secondary">
+                    {isPoetryMode ? "Poem Title" : "Book/Chapter Title"} (Optional)
+                  </Label>
+                  <Input
+                    id="title"
+                    placeholder={isPoetryMode ? "Enter poem title" : "Enter book or chapter title"}
+                    value={formData.title}
+                    onChange={(e) =>
+                      setFormData({ ...formData, title: e.target.value })
+                    }
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="author" className="text-base font-medium text-secondary">
+                    {isPoetryMode ? "Poet" : "Author"} (Optional)
+                  </Label>
+                  <Input
+                    id="author"
+                    placeholder={isPoetryMode ? "Enter poet name" : "Enter author name"}
+                    value={formData.author}
+                    onChange={(e) =>
+                      setFormData({ ...formData, author: e.target.value })
+                    }
+                  />
+                </div>
+              </div>
+            </div>
 
-            <form onSubmit={handleSubmit} className="space-y-6 mt-8">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div>
                 <Label htmlFor="sourceText" className="text-base font-medium text-secondary">
                   {isPoetryMode ? "Poetry Text" : "Book Text"}
