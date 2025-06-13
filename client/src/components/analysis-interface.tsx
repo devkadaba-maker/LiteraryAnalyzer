@@ -145,13 +145,13 @@ export default function AnalysisInterface() {
   return (
     <section id="analyze" className="py-16 relative z-10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Card className="modern-card float-animation mb-12">
+        <Card className="glass-morphism float-animation mb-12 border border-white/30">
           <CardContent className="p-8">
             <div className="text-center mb-8">
-              <h3 className="text-4xl font-modern font-bold gradient-text mb-3">
+              <h3 className="text-4xl font-modern font-bold text-white mb-3">
                 Literary Analysis
               </h3>
-              <p className="text-gray-600 text-lg">
+              <p className="text-white/90 text-lg">
                 Enter your text or upload a file to begin analysis
               </p>
             </div>
@@ -175,68 +175,68 @@ export default function AnalysisInterface() {
                 </div>
               </div>
               
-              <div className="space-y-4">
-                <div>
-                  <Label htmlFor="title" className="text-base font-medium text-white">
-                    {isPoetryMode ? "Poem Title" : "Book/Chapter Title"} (Optional)
+              <div className="space-y-6">
+                <div className="bg-white/10 p-4 rounded-xl border-2 border-white/40">
+                  <Label htmlFor="title" className="text-base font-medium text-white block mb-2">
+                    📖 {isPoetryMode ? "Poem Title" : "Book/Chapter Title"} (Optional)
                   </Label>
                   <Input
                     id="title"
-                    placeholder={isPoetryMode ? "Enter poem title" : "Enter book or chapter title"}
+                    placeholder={isPoetryMode ? "Enter poem title here..." : "Enter book or chapter title here..."}
                     value={formData.title}
                     onChange={(e) =>
                       setFormData({ ...formData, title: e.target.value })
                     }
-                    className="bg-white/90 backdrop-blur-sm border-white/30 text-gray-800 placeholder:text-gray-500 focus:border-white focus:ring-white/50"
+                    className="w-full bg-white border-2 border-gray-300 text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg px-4 py-3"
                   />
                 </div>
-                <div>
-                  <Label htmlFor="author" className="text-base font-medium text-white">
-                    {isPoetryMode ? "Poet" : "Author"} (Optional)
+                <div className="bg-white/10 p-4 rounded-xl border-2 border-white/40">
+                  <Label htmlFor="author" className="text-base font-medium text-white block mb-2">
+                    ✍️ {isPoetryMode ? "Poet" : "Author"} (Optional)
                   </Label>
                   <Input
                     id="author"
-                    placeholder={isPoetryMode ? "Enter poet name" : "Enter author name"}
+                    placeholder={isPoetryMode ? "Enter poet name here..." : "Enter author name here..."}
                     value={formData.author}
                     onChange={(e) =>
                       setFormData({ ...formData, author: e.target.value })
                     }
-                    className="bg-white/90 backdrop-blur-sm border-white/30 text-gray-800 placeholder:text-gray-500 focus:border-white focus:ring-white/50"
+                    className="w-full bg-white border-2 border-gray-300 text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg px-4 py-3"
                   />
                 </div>
               </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div>
-                <Label htmlFor="sourceText" className="text-base font-medium text-white">
-                  {isPoetryMode ? "Poetry Text" : "Book Text"}
+              <div className="bg-white/10 p-6 rounded-xl border-2 border-white/40">
+                <Label htmlFor="sourceText" className="text-lg font-medium text-white block mb-3">
+                  📝 {isPoetryMode ? "Poetry Text" : "Book Text"} (Required)
                 </Label>
                 <Textarea
                   id="sourceText"
                   placeholder={isPoetryMode 
-                    ? "Paste or type your poem here..." 
-                    : "Paste or type your book excerpt here..."
+                    ? "Paste or type your poem here...\n\nExample:\nShall I compare thee to a summer's day?\nThou art more lovely and more temperate..." 
+                    : "Paste or type your book excerpt here...\n\nExample:\nIt was the best of times, it was the worst of times,\nit was the age of wisdom, it was the age of foolishness..."
                   }
                   value={formData.sourceText}
                   onChange={(e) =>
                     setFormData({ ...formData, sourceText: e.target.value })
                   }
-                  className="min-h-[200px] text-sm resize-y bg-white/90 backdrop-blur-sm border-white/30 text-gray-800 placeholder:text-gray-500 focus:border-white focus:ring-white/50"
+                  className="w-full min-h-[250px] text-base resize-y bg-white border-2 border-gray-300 text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg px-4 py-4"
                   required
                 />
-                <p className="text-xs text-white/80 mt-1">
-                  Minimum 50 characters required
+                <p className="text-sm text-white/90 mt-2 bg-blue-500/20 px-3 py-1 rounded">
+                  ⚠️ Minimum 50 characters required for analysis
                 </p>
               </div>
 
               {/* Custom Themes Section */}
-              <div className="space-y-4 glass-morphism p-6 rounded-xl">
+              <div className="space-y-4 bg-white/10 p-6 rounded-xl border-2 border-white/40">
                 <Label className="text-base font-medium text-white flex items-center">
                   <Sparkles className="h-4 w-4 mr-2 text-white" />
-                  Custom Themes (Optional)
+                  ✨ Custom Themes (Optional)
                 </Label>
-                <p className="text-sm text-white/80">
+                <p className="text-sm text-white/90">
                   Add specific themes you want the AI to focus on during analysis.
                 </p>
                 
@@ -246,14 +246,14 @@ export default function AnalysisInterface() {
                     value={newTheme}
                     onChange={(e) => setNewTheme(e.target.value)}
                     onKeyPress={(e) => e.key === "Enter" && e.preventDefault()}
-                    className="bg-white/90 backdrop-blur-sm border-white/30 text-gray-800 placeholder:text-gray-500 focus:border-white focus:ring-white/50"
+                    className="flex-1 bg-white border-2 border-gray-300 text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg px-4 py-2"
                   />
                   <Button
                     type="button"
                     onClick={addCustomTheme}
                     variant="outline"
                     disabled={!newTheme.trim()}
-                    className="border-white text-white hover:bg-white hover:text-gray-800"
+                    className="bg-blue-500 border-2 border-blue-500 text-white hover:bg-blue-600 hover:border-blue-600 px-6 py-2 rounded-lg"
                   >
                     Add
                   </Button>
