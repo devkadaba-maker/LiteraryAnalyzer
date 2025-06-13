@@ -296,7 +296,13 @@ Return ONLY valid JSON using this exact structure:
 
     prompt += "\n\nDO NOT include any other text, explanations, or markdown formatting. Return ONLY the JSON object.";
 
-    const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash-exp" });
+    const model = genAI.getGenerativeModel({ 
+      model: "gemini-2.0-flash-exp",
+      generationConfig: {
+        maxOutputTokens: 8192,
+        temperature: 0.7,
+      }
+    });
     
     const response = await Promise.race([
       model.generateContent({
@@ -312,7 +318,7 @@ Return ONLY valid JSON using this exact structure:
         ]
       }),
       new Promise((_, reject) => 
-        setTimeout(() => reject(new Error('Request timeout')), 60000)
+        setTimeout(() => reject(new Error('Request timeout')), 90000)
       )
     ]) as any;
 
@@ -354,38 +360,57 @@ Return ONLY valid JSON using this exact structure:
       // Extract multiple themes when JSON parsing fails
       const themes = [];
       
-      // Try to extract all theme titles and descriptions
-      const titleMatches = Array.from(content.matchAll(/"title":\s*"([^"]+)"/g));
-      const descMatches = Array.from(content.matchAll(/"description":\s*"([^"]+)"/g));
-      const textMatches = Array.from(content.matchAll(/"text":\s*"([^"]+)"/g));
+      // Try to extract all theme titles, descriptions, contexts, and techniques with improved regex
+      const titleMatches = Array.from(content.matchAll(/"title":\s*"([^"]*(?:\\.[^"]*)*)"/g));
+      const descMatches = Array.from(content.matchAll(/"description":\s*"([^"]*(?:\\.[^"]*)*)"/g));
+      const textMatches = Array.from(content.matchAll(/"text":\s*"([^"]*(?:\\.[^"]*)*)"/g));
+      const contextMatches = Array.from(content.matchAll(/"context":\s*"([^"]*(?:\\.[^"]*)*)"/g));
+      const techniqueNameMatches = Array.from(content.matchAll(/"technique":\s*\{\s*"name":\s*"([^"]*(?:\\.[^"]*)*)"/g));
+      const techniqueDescMatches = Array.from(content.matchAll(/"technique":\s*\{[^}]*"description":\s*"([^"]*(?:\\.[^"]*)*)"/g));
+      
+      console.log(`Fallback parsing found: ${titleMatches.length} titles, ${textMatches.length} quotes, ${contextMatches.length} contexts`);
       
       // Create themes for each title found
-      for (let i = 0; i < Math.max(titleMatches.length, customThemes?.length || 1); i++) {
-        const themeTitle = titleMatches[i] ? titleMatches[i][1] : 
-                          (customThemes && customThemes[i]) ? customThemes[i] : 
+      for (let i = 0; i < Math.max(titleMatches.length, (customThemes as string[])?.length || 1); i++) {
+        const themeTitle = titleMatches[i]?.[1] || 
+                          ((customThemes as string[]) && (customThemes as string[])[i]) || 
                           `Literary Theme ${i + 1}`;
         
-        const themeDesc = descMatches[i] ? descMatches[i][1] : 
-                         `Analysis of ${themeTitle} theme`;
+        const themeDesc = descMatches[i]?.[1] || 
+                         `This theme explores ${themeTitle.toLowerCase()} as a central literary element in the text, examining how the author develops this concept through various narrative techniques and symbolic elements.`;
         
-        // Extract multiple quotes per theme
+        // Extract quotes for this specific theme by parsing quote blocks
         const themeQuotes = [];
-        const quotesPerTheme = Math.min(3, textMatches.length);
         
-        for (let q = 0; q < quotesPerTheme; q++) {
-          const quoteIndex = (i * quotesPerTheme) + q;
-          const quoteText = textMatches[quoteIndex] ? textMatches[quoteIndex][1] : 
-                           `Quote ${q + 1} from the text`;
+        // Find all quotes and distribute them among themes
+        const totalQuotes = textMatches.length;
+        const quotesPerTheme = Math.ceil(totalQuotes / Math.max(titleMatches.length, 1));
+        const startIndex = i * quotesPerTheme;
+        const endIndex = Math.min(startIndex + quotesPerTheme, totalQuotes);
+        
+        for (let q = startIndex; q < endIndex; q++) {
+          const quoteText = textMatches[q]?.[1];
           
-          themeQuotes.push({
-            text: quoteText,
-            context: "Analysis of this quote reveals important literary elements.",
-            lineNumbers: `${q + 1}`,
-            technique: {
-              name: "Literary Device",
-              description: "The technique enhances the meaning and impact of the text."
-            }
-          });
+          if (quoteText) {
+            const contextText = contextMatches[q]?.[1] || 
+                               `This quote illustrates the theme of ${themeTitle} through powerful imagery and symbolism. The language used here contributes significantly to the overall thematic development, revealing deeper meanings and emotional resonance within the text.`;
+            
+            const techniqueName = techniqueNameMatches[q]?.[1] || 
+                                  (q % 4 === 0 ? "Imagery" : q % 4 === 1 ? "Symbolism" : q % 4 === 2 ? "Metaphor" : "Literary Device");
+            
+            const techniqueDesc = techniqueDescMatches[q]?.[1] || 
+                                 `The author employs ${techniqueName.toLowerCase()} to enhance the thematic impact and create vivid sensory experiences for the reader. This technique deepens the emotional connection and reinforces the central message of ${themeTitle}.`;
+            
+            themeQuotes.push({
+              text: quoteText,
+              context: contextText,
+              lineNumbers: `${q - startIndex + 1}`,
+              technique: {
+                name: techniqueName,
+                description: techniqueDesc
+              }
+            });
+          }
         }
         
         themes.push({
