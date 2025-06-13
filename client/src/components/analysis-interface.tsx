@@ -104,17 +104,35 @@ export default function AnalysisInterface() {
     },
   });
 
-  const analyzeBookMutation = useMutation({
-    mutationFn: async (data: { title: string; author: string; sourceText: string; customThemes?: string[] }) => {
-      const response = await apiRequest("POST", "/api/analyze-book", data);
+  const uploadFileMutation = useMutation({
+    mutationFn: async (data: { file: File; title?: string; author?: string; customThemes?: string[] }) => {
+      const formData = new FormData();
+      formData.append('textFile', data.file);
+      if (data.title) formData.append('title', data.title);
+      if (data.author) formData.append('author', data.author);
+      if (data.customThemes && data.customThemes.length > 0) {
+        formData.append('customThemes', JSON.stringify(data.customThemes));
+      }
+      
+      const response = await fetch('/api/upload-file', {
+        method: 'POST',
+        body: formData,
+      });
+      
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Failed to upload file');
+      }
+      
       return response.json();
     },
     onSuccess: (analysis: Analysis) => {
       setCurrentAnalysisId(analysis.id);
+      setSelectedFile(null);
       queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
       toast({
-        title: "Book Analysis Complete",
-        description: "Your book analysis has been generated successfully.",
+        title: "File Analysis Complete",
+        description: "Your file analysis has been generated successfully.",
       });
       
       // Scroll to results
@@ -127,8 +145,8 @@ export default function AnalysisInterface() {
     },
     onError: (error: Error) => {
       toast({
-        title: "Book Analysis Failed",
-        description: error.message || "Failed to analyze the book text. Please try again.",
+        title: "File Analysis Failed",
+        description: error.message || "Failed to analyze the file. Please try again.",
         variant: "destructive",
       });
     },
@@ -300,32 +318,48 @@ export default function AnalysisInterface() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="book" className="space-y-6">
+              <TabsContent value="upload" className="space-y-6">
                 <div>
-                  <Label htmlFor="bookText" className="text-sm font-semibold text-primary mb-2">
-                    Book Text or Long Literary Work
+                  <Label className="text-sm font-semibold text-primary mb-2">
+                    Upload Text File
                   </Label>
-                  <Textarea
-                    id="bookText"
-                    placeholder="Paste a chapter, section, or substantial excerpt from a book for comprehensive analysis. The first 15,000 characters will be analyzed..."
-                    className="h-64 font-garamond text-base leading-relaxed resize-none"
-                    value={formData.sourceText}
-                    onChange={(e) =>
-                      setFormData({ ...formData, sourceText: e.target.value })
-                    }
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">
-                    Recommended: 500-15,000 characters for comprehensive book analysis
-                  </p>
+                  <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
+                    <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                    <div className="space-y-2">
+                      <p className="text-sm font-medium">
+                        Upload a text file for analysis
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        Supported formats: .txt, .md, .rtf, .csv, .json (Max 5MB)
+                      </p>
+                    </div>
+                    <Input
+                      type="file"
+                      accept=".txt,.md,.rtf,.csv,.json"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          setSelectedFile(file);
+                        }
+                      }}
+                      className="mt-4"
+                    />
+                  </div>
+                  {selectedFile && (
+                    <div className="bg-muted p-3 rounded-lg">
+                      <p className="text-sm font-medium">Selected file:</p>
+                      <p className="text-xs text-muted-foreground">{selectedFile.name}</p>
+                    </div>
+                  )}
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <Label htmlFor="bookTitle" className="text-sm font-semibold text-primary mb-2">
-                      Book Title
+                    <Label htmlFor="fileTitle" className="text-sm font-semibold text-primary mb-2">
+                      Title (Optional)
                     </Label>
                     <Input
-                      id="bookTitle"
-                      placeholder="e.g., Pride and Prejudice"
+                      id="fileTitle"
+                      placeholder="e.g., Chapter 1"
                       value={formData.title}
                       onChange={(e) =>
                         setFormData({ ...formData, title: e.target.value })
@@ -333,11 +367,11 @@ export default function AnalysisInterface() {
                     />
                   </div>
                   <div>
-                    <Label htmlFor="bookAuthor" className="text-sm font-semibold text-primary mb-2">
-                      Author
+                    <Label htmlFor="fileAuthor" className="text-sm font-semibold text-primary mb-2">
+                      Author (Optional)
                     </Label>
                     <Input
-                      id="bookAuthor"
+                      id="fileAuthor"
                       placeholder="e.g., Jane Austen"
                       value={formData.author}
                       onChange={(e) =>
@@ -348,33 +382,33 @@ export default function AnalysisInterface() {
                 </div>
                 <Button 
                   onClick={() => {
-                    if (!formData.sourceText.trim()) {
+                    if (!selectedFile) {
                       toast({
-                        title: "Text Required",
-                        description: "Please paste some book text to analyze.",
+                        title: "File Required",
+                        description: "Please select a text file to analyze.",
                         variant: "destructive",
                       });
                       return;
                     }
-                    analyzeBookMutation.mutate({
+                    uploadFileMutation.mutate({
+                      file: selectedFile,
                       title: formData.title,
                       author: formData.author,
-                      sourceText: formData.sourceText,
                       customThemes: customThemes.length > 0 ? customThemes : undefined
                     });
                   }}
-                  disabled={analyzeBookMutation.isPending}
-                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                  disabled={uploadFileMutation.isPending}
+                  className="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
                 >
-                  {analyzeBookMutation.isPending ? (
+                  {uploadFileMutation.isPending ? (
                     <>
                       <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Analyzing Book Text...
+                      Analyzing File...
                     </>
                   ) : (
                     <>
-                      <Sparkles className="w-4 h-4 mr-2" />
-                      Analyze Book Text
+                      <Upload className="w-4 h-4 mr-2" />
+                      Analyze File
                     </>
                   )}
                 </Button>
@@ -439,7 +473,7 @@ export default function AnalysisInterface() {
                                   {poem.linecount} lines
                                 </p>
                               </div>
-                              <BookOpen className="h-5 w-5 text-accent flex-shrink-0 ml-3" />
+                              <Search className="h-5 w-5 text-accent flex-shrink-0 ml-3" />
                             </div>
                             
                             {/* Preview of first few lines */}
@@ -502,7 +536,7 @@ export default function AnalysisInterface() {
 
                 {searchQuery && searchResults.length === 0 && !isSearching && (
                   <div className="text-center py-8">
-                    <BookOpen className="h-12 w-12 text-gray-300 mx-auto mb-3" />
+                    <Search className="h-12 w-12 text-gray-300 mx-auto mb-3" />
                     <p className="text-secondary">
                       No poems found. Try searching for popular authors like Shakespeare, 
                       Dickinson, or Frost.
