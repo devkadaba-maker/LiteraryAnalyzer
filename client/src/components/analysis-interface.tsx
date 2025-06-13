@@ -225,7 +225,7 @@ export default function AnalysisInterface() {
                   className="w-full min-h-[250px] text-base resize-y bg-white border-2 border-gray-300 text-gray-800 placeholder:text-gray-500 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 rounded-lg px-4 py-4"
                   required
                 />
-                <p className="text-sm text-white/90 mt-2 bg-blue-500/20 px-3 py-1 rounded">
+                <p className="text-sm text-white/90 mt-2 px-3 py-1 rounded bg-[#0007ff5e]">
                   ⚠️ Minimum 50 characters required for analysis
                 </p>
               </div>
@@ -233,9 +233,7 @@ export default function AnalysisInterface() {
               {/* Custom Themes Section */}
               <div className="space-y-4 bg-white/10 p-6 rounded-xl border-2 border-white/40">
                 
-                <p className="text-sm text-white/90">
-                  Add specific themes you want the AI to focus on during analysis.
-                </p>
+                
                 
                 <div className="flex gap-2">
                   <Input
