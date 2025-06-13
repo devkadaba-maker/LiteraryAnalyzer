@@ -92,10 +92,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sendProgress
         );
         
-        // Filter themes with more than 5 quotes
-        const filteredThemes = themes.filter(theme => theme.quotes && theme.quotes.length > 5);
+        // Filter themes with more than 5 quotes, but include all custom themes regardless
+        const filteredThemes = themes.filter(theme => {
+          // Always include custom themes if they were requested
+          if (validatedData.customThemes && validatedData.customThemes.length > 0) {
+            const isCustomTheme = validatedData.customThemes.some(customTheme => 
+              theme.title.toLowerCase().includes(customTheme.toLowerCase()) ||
+              customTheme.toLowerCase().includes(theme.title.toLowerCase())
+            );
+            if (isCustomTheme) return true;
+          }
+          // For non-custom themes, only include if they have more than 5 quotes
+          return theme.quotes && theme.quotes.length > 5;
+        });
         
-        console.log(`Analysis complete: ${themes.length} themes found, ${filteredThemes.length} themes have >5 quotes`);
+        console.log(`Analysis complete: ${themes.length} themes found, ${filteredThemes.length} themes after filtering`);
         
         sendProgress(100, 'Analysis complete!');
         
@@ -363,6 +374,7 @@ Return ONLY valid JSON using this exact structure:
           id: `theme${i + 1}`,
           title: themeTitle,
           description: themeDesc,
+          color: THEME_COLORS[i % THEME_COLORS.length],
           quotes: [
             {
               text: quoteText,
@@ -388,15 +400,21 @@ Return ONLY valid JSON using this exact structure:
       throw new Error("Invalid response format from Gemini");
     }
     
-    const validatedThemes = result.themes.map((theme: any) => {
+    const validatedThemes = result.themes.map((theme: any, index: number) => {
       try {
-        return themeSchema.parse(theme);
+        // Add required color field before validation
+        const themeWithColor = {
+          ...theme,
+          color: THEME_COLORS[index % THEME_COLORS.length]
+        };
+        return themeSchema.parse(themeWithColor);
       } catch (validationError) {
         console.warn('Theme validation failed:', validationError);
         return {
-          id: theme.id || 'theme1',
+          id: theme.id || `theme${index + 1}`,
           title: theme.title || 'Literary Theme',
           description: theme.description || 'Theme analysis',
+          color: THEME_COLORS[index % THEME_COLORS.length],
           quotes: theme.quotes || []
         };
       }
