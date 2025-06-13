@@ -47,27 +47,52 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Analyze text endpoint
+  // Analysis endpoint with progress tracking
   app.post("/api/analyze", async (req, res) => {
     try {
       const { title, author, sourceText, customThemes } = analyzeRequestSchema.parse(req.body);
 
-      // Call OpenRouter to analyze the text
-      const themes = await analyzeTextWithGemini(sourceText, customThemes);
-      
-      // Store the analysis
-      const analysis = await storage.createAnalysis({
-        title: title || null,
-        author: author || null,
-        sourceText,
-        themes,
+      // Set up SSE headers
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+        'Access-Control-Allow-Origin': '*',
       });
 
-      res.json(analysis);
+      const sendProgress = (progress: number, status: string) => {
+        res.write(`data: ${JSON.stringify({ progress, status })}\n\n`);
+      };
+
+      try {
+        sendProgress(0, 'Starting analysis...');
+        
+        // Call Gemini to analyze the text with progress callback
+        const themes = await analyzeTextWithGemini(sourceText, customThemes, sendProgress);
+        
+        sendProgress(95, 'Storing results...');
+        
+        // Store the analysis
+        const analysis = await storage.createAnalysis({
+          title: title || null,
+          author: author || null,
+          sourceText,
+          themes,
+        });
+
+        sendProgress(100, 'Complete');
+        res.write(`data: ${JSON.stringify({ complete: true, analysis })}\n\n`);
+        res.end();
+        
+      } catch (error) {
+        console.error("Analysis error:", error);
+        res.write(`data: ${JSON.stringify({ error: error instanceof Error ? error.message : "Failed to analyze text" })}\n\n`);
+        res.end();
+      }
     } catch (error) {
-      console.error("Analysis error:", error);
+      console.error("Request parsing error:", error);
       res.status(500).json({ 
-        message: error instanceof Error ? error.message : "Failed to analyze text" 
+        message: error instanceof Error ? error.message : "Failed to parse request" 
       });
     }
   });
@@ -296,7 +321,7 @@ function splitTextIntoChunks(text: string, maxTokens: number = 4000): string[] {
   return chunks;
 }
 
-async function analyzeTextWithGemini(sourceText: string, customThemes?: string[]): Promise<Theme[]> {
+async function analyzeTextWithGemini(sourceText: string, customThemes?: string[], progressCallback?: (progress: number, status: string) => void): Promise<Theme[]> {
   try {
     const estimatedTokens = estimateTokenCount(sourceText);
     console.log(`Text analysis starting - length: ${sourceText.length} characters, estimated tokens: ${estimatedTokens}`);
@@ -312,6 +337,13 @@ async function analyzeTextWithGemini(sourceText: string, customThemes?: string[]
       
       for (let i = 0; i < chunks.length; i++) {
         console.log(`Analyzing chunk ${i + 1}/${chunks.length} (${chunks[i].length} chars)`);
+        
+        // Send progress update
+        if (progressCallback) {
+          const progress = Math.round((i / chunks.length) * 90); // Use 90% for analysis, 10% for storage
+          progressCallback(progress, `Analyzing chunk ${i + 1} of ${chunks.length}...`);
+        }
+        
         const chunkThemes = await analyzeChunk(chunks[i], customThemes, i + 1);
         console.log(`Chunk ${i + 1} returned ${chunkThemes.length} themes`);
         allThemes.push(...chunkThemes);
@@ -352,8 +384,10 @@ For each quote, provide:
 - context: detailed 3+ sentence analysis explaining how this quote supports the theme, its significance, and literary meaning
 - technique: name and detailed description of the literary device used
 
+Include as many quotes as you can find that support each theme. Do not limit yourself to 5 quotes per theme.
+
 CRITICAL: Return ONLY valid JSON with no additional text or markdown. Use this exact structure:
-{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis explaining the quote significance.","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation."}},{"text":"quote2","context":"Another detailed analysis.","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation."}},{"text":"quote3","context":"Analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation."}},{"text":"quote4","context":"Analysis.","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation."}},{"text":"quote5","context":"Analysis.","lineNumbers":"5","technique":{"name":"technique5","description":"Technique explanation."}}]}]}
+{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis explaining the quote significance.","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation."}},{"text":"quote2","context":"Another detailed analysis.","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation."}},{"text":"quote3","context":"Analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation."}}]}]}
 
 DO NOT include any other text, explanations, or markdown formatting. Return ONLY the JSON object.`;
 
@@ -486,8 +520,8 @@ function mergeThemes(allThemes: Theme[]): Theme[] {
       const existing = mergedThemesMap.get(key)!;
       const allQuotes = [...existing.quotes, ...theme.quotes];
       
-      // Take best 5 quotes (or limit to avoid too many)
-      const selectedQuotes = allQuotes.slice(0, 5);
+      // Keep all quotes when merging
+      const selectedQuotes = allQuotes;
       
       mergedThemesMap.set(key, {
         ...existing,
@@ -499,11 +533,13 @@ function mergeThemes(allThemes: Theme[]): Theme[] {
     }
   }
   
-  // Convert back to array and add colors
-  const finalThemes = Array.from(mergedThemesMap.values()).map((theme, index) => ({
-    ...theme,
-    color: THEME_COLORS[index % THEME_COLORS.length]
-  }));
+  // Convert back to array, filter themes with more than 5 quotes, and add colors
+  const finalThemes = Array.from(mergedThemesMap.values())
+    .filter(theme => theme.quotes.length > 5)
+    .map((theme, index) => ({
+      ...theme,
+      color: THEME_COLORS[index % THEME_COLORS.length]
+    }));
   
   return finalThemes;
 }
