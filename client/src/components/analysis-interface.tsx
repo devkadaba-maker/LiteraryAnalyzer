@@ -160,7 +160,7 @@ export default function AnalysisInterface() {
               <div className="flex items-center justify-between mb-6 glass-morphism p-4 rounded-xl">
                 <div className="flex items-center space-x-3">
                   <BookOpen className="h-5 w-5 text-white" />
-                  <Label htmlFor="mode-toggle" className="text-base font-medium text-white">
+                  <Label htmlFor="mode-toggle" className="text-base font-medium text-[#000000]">
                     {isPoetryMode ? "Poetry Mode" : "Book Mode"}
                   </Label>
                 </div>
@@ -177,7 +177,7 @@ export default function AnalysisInterface() {
               
               <div className="space-y-6">
                 <div className="bg-white/10 p-4 rounded-xl border-2 border-white/40">
-                  <Label htmlFor="title" className="text-base font-medium text-white block mb-2">
+                  <Label htmlFor="title" className="text-base font-medium block mb-2 text-[#000000]">
                     📖 {isPoetryMode ? "Poem Title" : "Book/Chapter Title"} (Optional)
                   </Label>
                   <Input
@@ -191,7 +191,7 @@ export default function AnalysisInterface() {
                   />
                 </div>
                 <div className="bg-white/10 p-4 rounded-xl border-2 border-white/40">
-                  <Label htmlFor="author" className="text-base font-medium text-white block mb-2">
+                  <Label htmlFor="author" className="text-base font-medium block mb-2 text-[#3c445c]">
                     ✍️ {isPoetryMode ? "Poet" : "Author"} (Optional)
                   </Label>
                   <Input
@@ -209,7 +209,7 @@ export default function AnalysisInterface() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="bg-white/10 p-6 rounded-xl border-2 border-white/40">
-                <Label htmlFor="sourceText" className="text-lg font-medium text-white block mb-3">
+                <Label htmlFor="sourceText" className="text-lg font-medium block mb-3 text-[#2b3245]">
                   📝 {isPoetryMode ? "Poetry Text" : "Book Text"} (Required)
                 </Label>
                 <Textarea
@@ -232,10 +232,7 @@ export default function AnalysisInterface() {
 
               {/* Custom Themes Section */}
               <div className="space-y-4 bg-white/10 p-6 rounded-xl border-2 border-white/40">
-                <Label className="text-base font-medium text-white flex items-center">
-                  <Sparkles className="h-4 w-4 mr-2 text-white" />
-                  ✨ Custom Themes (Optional)
-                </Label>
+                
                 <p className="text-sm text-white/90">
                   Add specific themes you want the AI to focus on during analysis.
                 </p>
