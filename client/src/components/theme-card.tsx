@@ -20,47 +20,47 @@ export default function ThemeCard({ theme, index }: ThemeCardProps) {
   const gradientClass = modernColors[index % modernColors.length];
 
   return (
-    <Card className={`glass-card neon-border scan-animation overflow-hidden ${glowClass} shadow-2xl`}>
-      <div className={`bg-gradient-to-r ${gradientClass} p-6 holographic`}>
-        <h4 className="text-2xl font-cyber font-bold text-white neon-text mb-2">
-          {theme.title.toUpperCase()}
+    <Card className="modern-card overflow-hidden shadow-xl float-animation">
+      <div className={`bg-gradient-to-r ${gradientClass} p-6`}>
+        <h4 className="text-2xl font-bold text-white mb-2">
+          {theme.title}
         </h4>
-        <p className="text-white/90 font-mono text-sm">{theme.description}</p>
+        <p className="text-white/90 text-sm">{theme.description}</p>
       </div>
 
-      <CardContent className="p-8 glass-card">
+      <CardContent className="p-8 bg-white">
         {/* Supporting Quotes */}
         {theme.quotes && theme.quotes.length > 0 && (
           <div className="mb-8">
-            <h5 className="text-lg font-cyber font-semibold text-accent mb-4 flex items-center neon-text">
-              <QuoteIcon className="mr-2 h-5 w-5 text-accent" />
-              SUPPORTING EVIDENCE
+            <h5 className="text-lg font-semibold text-gray-800 mb-4 flex items-center">
+              <QuoteIcon className="mr-2 h-5 w-5 text-primary" />
+              Supporting Evidence
             </h5>
             <div className="space-y-6">
               {theme.quotes.map((quote, quoteIndex) => (
                 <blockquote
                   key={quoteIndex}
-                  className="glass-card neon-border p-6 rounded-lg circuit-pattern"
+                  className="bg-gray-50 border-l-4 border-primary p-6 rounded-lg"
                 >
-                  <p className="font-mono text-lg text-primary italic mb-3">
+                  <p className="text-lg text-gray-700 italic mb-3">
                     "{quote.text}"
                   </p>
-                  <p className="text-sm font-mono text-secondary mb-4">
+                  <p className="text-sm text-gray-600 mb-4">
                     {quote.lineNumbers && (
-                      <strong className="text-accent">[LINE {quote.lineNumbers}]: </strong>
+                      <strong className="text-primary">Line {quote.lineNumbers}: </strong>
                     )}
                     {quote.context}
                   </p>
                   {quote.technique && (
-                    <div className="glass-card p-3 rounded neon-border">
+                    <div className="bg-white p-3 rounded border border-gray-200">
                       <div className="flex items-center mb-1">
-                        <Wrench className="mr-2 h-4 w-4 text-accent" />
-                        <span className="font-cyber font-semibold text-accent text-sm">
-                          {quote.technique.name.toUpperCase()}
+                        <Wrench className="mr-2 h-4 w-4 text-primary" />
+                        <span className="font-semibold text-primary text-sm">
+                          {quote.technique.name}
                         </span>
                       </div>
-                      <p className="text-xs font-mono text-secondary">
-                        {'>'} {quote.technique.description}
+                      <p className="text-xs text-gray-600">
+                        {quote.technique.description}
                       </p>
                     </div>
                   )}

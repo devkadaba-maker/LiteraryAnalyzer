@@ -10,14 +10,15 @@ export default function Hero() {
   };
 
   return (
-    <section className="bg-gradient-to-br from-highlight to-white py-20">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 className="text-5xl md:text-6xl font-playfair font-bold text-primary mb-6 leading-tight">
+    <section className="relative py-32 overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-blue-600/20 to-purple-700/20"></div>
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+        <h2 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
           Discover the Hidden{" "}
-          <span className="text-accent">Depths</span>{" "}
+          <span className="gradient-text bg-white text-transparent bg-clip-text">Depths</span>{" "}
           of Literature
         </h2>
-        <p className="text-xl text-secondary mb-8 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-xl text-white/90 mb-8 max-w-2xl mx-auto leading-relaxed">
           AI-powered literary analysis that identifies key themes, extracts
           supporting quotes, and explains literary techniques from any text or
           published work.
@@ -25,7 +26,7 @@ export default function Hero() {
         <Button
           onClick={scrollToAnalyzer}
           size="lg"
-          className="bg-accent hover:bg-blue-600 text-white px-8 py-4 text-lg shadow-lg hover:shadow-xl transition-all"
+          className="gradient-accent text-white px-8 py-4 text-lg shadow-lg hover:opacity-90 transition-opacity rounded-xl"
         >
           Start Analyzing
           <ArrowRight className="ml-2 h-5 w-5" />

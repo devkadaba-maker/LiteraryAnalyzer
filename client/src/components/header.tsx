@@ -11,12 +11,12 @@ export default function Header() {
   };
 
   return (
-    <header className="bg-white border-b border-gray-100 sticky top-0 z-50">
+    <header className="glass-morphism border-b border-white/20 sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-2">
-            <BookOpen className="h-8 w-8 text-accent" />
-            <h1 className="text-2xl font-playfair font-bold text-primary">
+            <BookOpen className="h-8 w-8 text-white" />
+            <h1 className="text-2xl font-bold text-white">
               Literary Lens
             </h1>
           </div>
@@ -24,19 +24,19 @@ export default function Header() {
           <nav className="hidden md:flex space-x-8">
             <button
               onClick={() => scrollToSection("analyze")}
-              className="text-secondary hover:text-primary transition-colors font-medium"
+              className="text-white/80 hover:text-white transition-colors font-medium"
             >
               Analyze
             </button>
             <button
               onClick={() => scrollToSection("features")}
-              className="text-secondary hover:text-primary transition-colors font-medium"
+              className="text-white/80 hover:text-white transition-colors font-medium"
             >
               Features
             </button>
             <button
               onClick={() => scrollToSection("about")}
-              className="text-secondary hover:text-primary transition-colors font-medium"
+              className="text-white/80 hover:text-white transition-colors font-medium"
             >
               About
             </button>
