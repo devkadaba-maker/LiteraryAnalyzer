@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { analyzeRequestSchema, themeSchema, type Theme } from "@shared/schema";
 import Groq from "groq-sdk";
+import multer from "multer";
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY || "",
 });
@@ -15,6 +16,36 @@ const THEME_COLORS = [
   "from-indigo-500 to-purple-500",
   "from-pink-500 to-rose-500",
 ];
+
+// Configure multer for file uploads
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB limit
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedMimeTypes = [
+      'text/plain',
+      'text/markdown',
+      'application/rtf',
+      'text/rtf',
+      'text/csv',
+      'application/json'
+    ];
+    const allowedExtensions = ['.txt', '.md', '.rtf', '.csv', '.json'];
+    
+    const hasValidMimeType = allowedMimeTypes.includes(file.mimetype);
+    const hasValidExtension = allowedExtensions.some(ext => 
+      file.originalname.toLowerCase().endsWith(ext)
+    );
+    
+    if (hasValidMimeType || hasValidExtension) {
+      cb(null, true);
+    } else {
+      cb(new Error('Only text files (.txt, .md, .rtf, .csv, .json) are allowed'));
+    }
+  },
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Analyze text endpoint
@@ -99,34 +130,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Analyze long text/book content
-  app.post("/api/analyze-book", async (req, res) => {
+  // Upload and analyze text file
+  app.post("/api/upload-file", upload.single('textFile'), async (req, res) => {
     try {
-      const { title, author, sourceText, customThemes } = req.body;
+      if (!req.file) {
+        return res.status(400).json({ message: "Text file is required" });
+      }
+
+      console.log("Processing file:", req.file.originalname);
       
-      if (!sourceText || sourceText.trim().length < 100) {
+      // Extract text from file buffer
+      const fileText = req.file.buffer.toString('utf8');
+      
+      if (fileText.trim().length < 100) {
         return res.status(400).json({ 
-          message: "Book text must be at least 100 characters for meaningful analysis" 
+          message: "File contains insufficient text for analysis (minimum 100 characters)" 
         });
       }
 
-      // Limit text size for analysis (first 15,000 characters for books)
-      const textForAnalysis = sourceText.substring(0, 15000);
+      // Limit text size for analysis (first 15,000 characters)
+      const textForAnalysis = fileText.substring(0, 15000);
       
+      console.log("Extracted text length:", fileText.length, "characters");
+
+      // Parse custom themes if provided
+      const customThemes = req.body.customThemes ? 
+        JSON.parse(req.body.customThemes) : undefined;
+
       const themes = await analyzeTextWithGroq(textForAnalysis, customThemes);
       
       const analysis = await storage.createAnalysis({
-        title: title || "Book Analysis",
-        author: author || null,
+        title: req.body.title || req.file.originalname.replace(/\.[^/.]+$/, ""),
+        author: req.body.author || null,
         sourceText: textForAnalysis,
         themes
       });
 
       res.json(analysis);
     } catch (error) {
-      console.error("Book analysis error:", error);
+      console.error("File analysis error:", error);
       res.status(500).json({ 
-        message: error instanceof Error ? error.message : "Failed to analyze book text" 
+        message: error instanceof Error ? error.message : "Failed to analyze file" 
       });
     }
   });
@@ -167,12 +211,17 @@ async function analyzeTextWithGroq(sourceText: string, customThemes?: string[]):
       ? `\n\nAdditionally, the user has requested analysis of these specific themes: ${customThemes.join(', ')}. Please include analysis of these themes if they are present in the text, along with other major themes you identify.`
       : '';
     
-    const prompt = `Analyze this text and return ONLY valid JSON. Each theme needs exactly 5 quotes with techniques.${customThemeInstructions}
+    const prompt = `Analyze this text and return ONLY valid JSON. Each theme needs exactly 5 quotes with detailed analysis.${customThemeInstructions}
 
 Text: "${sourceText}"
 
+For each quote, provide:
+- text: exact quote from the source
+- context: detailed 3+ sentence analysis explaining how this quote supports the theme, its significance, and literary meaning
+- technique: name and detailed description of the literary device used
+
 Return this exact structure:
-{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"explanation","lineNumbers":"1","technique":{"name":"technique1","description":"how used"}},{"text":"quote2","context":"explanation","lineNumbers":"2","technique":{"name":"technique2","description":"how used"}},{"text":"quote3","context":"explanation","lineNumbers":"3","technique":{"name":"technique3","description":"how used"}},{"text":"quote4","context":"explanation","lineNumbers":"4","technique":{"name":"technique4","description":"how used"}},{"text":"quote5","context":"explanation","lineNumbers":"5","technique":{"name":"technique5","description":"how used"}}]}]}`;
+{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis of at least 3 sentences explaining the quote's significance, its connection to the theme, and deeper literary meaning.","lineNumbers":"1","technique":{"name":"technique1","description":"Detailed explanation of how this technique works in this specific quote and its effect."}},{"text":"quote2","context":"Another detailed analysis of at least 3 sentences.","lineNumbers":"2","technique":{"name":"technique2","description":"Detailed technique explanation."}},{"text":"quote3","context":"Detailed analysis.","lineNumbers":"3","technique":{"name":"technique3","description":"Detailed technique explanation."}},{"text":"quote4","context":"Detailed analysis.","lineNumbers":"4","technique":{"name":"technique4","description":"Detailed technique explanation."}},{"text":"quote5","context":"Detailed analysis.","lineNumbers":"5","technique":{"name":"technique5","description":"Detailed technique explanation."}}]}]}`;
 
     const response = await groq.chat.completions.create({
       model: "llama-3.1-8b-instant",

@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Loader2, Search, Edit, Sparkles, BookOpen } from "lucide-react";
+import { Loader2, Search, Edit, Sparkles, Upload } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ThemeCard from "./theme-card";
@@ -243,11 +243,11 @@ export default function AnalysisInterface() {
               <TabsList className="grid w-full grid-cols-3 mb-8">
                 <TabsTrigger value="text" className="flex items-center gap-2">
                   <Edit className="h-4 w-4" />
-                  Short Text
+                  Direct Text
                 </TabsTrigger>
-                <TabsTrigger value="book" className="flex items-center gap-2">
-                  <BookOpen className="h-4 w-4" />
-                  Book Text
+                <TabsTrigger value="upload" className="flex items-center gap-2">
+                  <Upload className="h-4 w-4" />
+                  Upload File
                 </TabsTrigger>
                 <TabsTrigger value="search" className="flex items-center gap-2">
                   <Search className="h-4 w-4" />
