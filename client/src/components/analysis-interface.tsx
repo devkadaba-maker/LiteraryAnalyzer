@@ -371,19 +371,19 @@ Instructions:
               </TabsContent>
 
               <TabsContent value="upload" className="space-y-6">
-                {/* PDF Support Notice */}
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                  <h3 className="font-semibold text-green-800 mb-2">PDF Files Now Supported!</h3>
-                  <p className="text-sm text-green-700 mb-3">
-                    You can now upload PDF files directly. The system will automatically extract text content for analysis.
+                {/* PDF Conversion Notice */}
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-blue-800 mb-2">PDF File Conversion Required</h3>
+                  <p className="text-sm text-blue-700 mb-3">
+                    Your file appears to be a PDF saved with a .txt extension. Use the converter below to extract the text content first.
                   </p>
                   <Button
                     onClick={() => setShowConverter(!showConverter)}
                     variant="outline"
                     size="sm"
-                    className="bg-green-100 border-green-300 text-green-800 hover:bg-green-200"
+                    className="bg-blue-100 border-blue-300 text-blue-800 hover:bg-blue-200"
                   >
-                    {showConverter ? "Hide" : "Show"} Manual PDF Converter (Optional)
+                    {showConverter ? "Hide" : "Show"} PDF to Text Converter
                   </Button>
                 </div>
 
@@ -453,10 +453,10 @@ Instructions:
                         Upload a text file for analysis
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        Supported formats: .txt, .md, .rtf, .csv, .json, .pdf (Max 5MB)
+                        Supported formats: .txt, .md, .rtf, .csv, .json (Max 5MB)
                       </p>
-                      <p className="text-xs text-green-600 font-medium">
-                        PDF files are now supported with automatic text extraction
+                      <p className="text-xs text-blue-600 font-medium">
+                        For PDF files, use the converter tool above to create a .txt file
                       </p>
                     </div>
                     <Input
