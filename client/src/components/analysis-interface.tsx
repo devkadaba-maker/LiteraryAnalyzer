@@ -151,7 +151,7 @@ export default function AnalysisInterface() {
               <h3 className="text-4xl font-modern font-bold mb-3 text-[#323232]">
                 Literary Analysis
               </h3>
-              <p className="text-white/90 text-lg">
+              <p className="text-lg text-[#323232]">
                 Enter your text or upload a file to begin analysis
               </p>
             </div>
