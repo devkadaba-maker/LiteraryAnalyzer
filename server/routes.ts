@@ -361,6 +361,7 @@ Return ONLY valid JSON using this exact structure:
       
       // Extract multiple themes when JSON parsing fails
       const themes = [];
+      const globalUsedQuotes = new Set<string>(); // Global tracking to prevent duplicates across all themes
       
       // Enhanced regex patterns to extract content with better handling of escaped characters and multiline text
       const titleMatches = Array.from(content.matchAll(/"title":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
@@ -398,46 +399,50 @@ Return ONLY valid JSON using this exact structure:
           const textMatch = textMatches[q] as RegExpMatchArray | undefined;
           const quoteText = textMatch?.[1];
           
-          if (quoteText) {
-            // Find matching context for this quote with better search
-            let contextText = `This quote demonstrates the theme of ${themeTitle} through its literary elements and symbolic meaning. The text reveals important thematic development that contributes to the overall narrative impact.`;
-            
-            // Try to find the actual context from the AI response
-            for (let c = 0; c < contextMatches.length; c++) {
-              const contextMatch = contextMatches[c] as RegExpMatchArray | undefined;
-              if (contextMatch?.[1] && contextMatch[1].length > 50) {
-                contextText = contextMatch[1];
-                break;
-              }
-            }
-            
-            // Find matching technique with better search
-            let techniqueName = "Literary Device";
-            let techniqueDesc = `This technique enhances the meaning and emotional impact of the text, contributing to the development of the ${themeTitle} theme.`;
-            
-            // Try to find actual technique data from the AI response
-            if (q < techniqueNameMatches.length) {
-              const nameMatch = techniqueNameMatches[q] as RegExpMatchArray | undefined;
-              if (nameMatch?.[1]) techniqueName = nameMatch[1];
-            }
-            
-            if (q < techniqueDescMatches.length) {
-              const descMatch = techniqueDescMatches[q] as RegExpMatchArray | undefined;
-              if (descMatch?.[1] && descMatch[1].length > 20) {
-                techniqueDesc = descMatch[1];
-              }
-            }
-            
-            themeQuotes.push({
-              text: quoteText,
-              context: contextText,
-              lineNumbers: `${q - startIndex + 1}`,
-              technique: {
-                name: techniqueName,
-                description: techniqueDesc
-              }
-            });
+          // Skip if quote is already used globally or empty
+          if (!quoteText || globalUsedQuotes.has(quoteText)) {
+            continue;
           }
+          
+          globalUsedQuotes.add(quoteText);
+          
+          // Find matching context for this quote with better search
+          let contextText = `This quote demonstrates the theme of ${themeTitle} through its literary elements and symbolic meaning. The text reveals important thematic development that contributes to the overall narrative impact.`;
+          
+          // Try to find the actual context from the AI response
+          if (q < contextMatches.length) {
+            const contextMatch = contextMatches[q] as RegExpMatchArray | undefined;
+            if (contextMatch?.[1] && contextMatch[1].length > 50) {
+              contextText = contextMatch[1];
+            }
+          }
+          
+          // Find matching technique with better search
+          let techniqueName = "Literary Device";
+          let techniqueDesc = `This technique enhances the meaning and emotional impact of the text, contributing to the development of the ${themeTitle} theme.`;
+          
+          // Try to find actual technique data from the AI response
+          if (q < techniqueNameMatches.length) {
+            const nameMatch = techniqueNameMatches[q] as RegExpMatchArray | undefined;
+            if (nameMatch?.[1]) techniqueName = nameMatch[1];
+          }
+          
+          if (q < techniqueDescMatches.length) {
+            const descMatch = techniqueDescMatches[q] as RegExpMatchArray | undefined;
+            if (descMatch?.[1] && descMatch[1].length > 20) {
+              techniqueDesc = descMatch[1];
+            }
+          }
+          
+          themeQuotes.push({
+            text: quoteText,
+            context: contextText,
+            lineNumbers: `${themeQuotes.length + 1}`,
+            technique: {
+              name: techniqueName,
+              description: techniqueDesc
+            }
+          });
         }
         
         themes.push({
