@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, Search, Edit, Sparkles } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import ThemeCard from "./theme-card";
@@ -31,6 +32,8 @@ export default function AnalysisInterface() {
   const [currentAnalysisId, setCurrentAnalysisId] = useState<number | null>(null);
   const [customThemes, setCustomThemes] = useState<string[]>([]);
   const [newTheme, setNewTheme] = useState("");
+  const [analysisProgress, setAnalysisProgress] = useState(0);
+  const [analysisStatus, setAnalysisStatus] = useState("");
   const { toast } = useToast();
 
   const { data: currentAnalysis, isLoading: analysisLoading } = useQuery<Analysis>({
@@ -38,33 +41,79 @@ export default function AnalysisInterface() {
     enabled: !!currentAnalysisId,
   });
 
-  const analyzeMutation = useMutation({
-    mutationFn: async (data: AnalyzeRequest) => {
-      return await apiRequest("/api/analyze", "POST", data);
-    },
-    onSuccess: (analysis: Analysis) => {
-      setCurrentAnalysisId(analysis.id);
-      queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
-      toast({
-        title: "Analysis Complete",
-        description: "Your literary analysis has been generated successfully.",
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
+  const startAnalysis = async (data: AnalyzeRequest) => {
+    setIsAnalyzing(true);
+    setAnalysisProgress(0);
+    setAnalysisStatus("Starting analysis...");
+
+    try {
+      const response = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
       });
-      
-      setTimeout(() => {
-        const element = document.getElementById("analysisResults");
-        if (element) {
-          element.scrollIntoView({ behavior: "smooth", block: "start" });
+
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+
+      if (!reader) throw new Error("Failed to start analysis stream");
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value);
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              
+              if (data.progress !== undefined) {
+                setAnalysisProgress(data.progress);
+                setAnalysisStatus(data.status || "");
+              }
+              
+              if (data.complete && data.analysis) {
+                setCurrentAnalysisId(data.analysis.id);
+                queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
+                toast({
+                  title: "Analysis Complete",
+                  description: "Your literary analysis has been generated successfully.",
+                });
+                
+                setTimeout(() => {
+                  const element = document.getElementById("analysisResults");
+                  if (element) {
+                    element.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }
+                }, 100);
+              }
+              
+              if (data.error) {
+                throw new Error(data.error);
+              }
+            } catch (parseError) {
+              console.log("Could not parse SSE data:", line);
+            }
+          }
         }
-      }, 100);
-    },
-    onError: (error: Error) => {
+      }
+    } catch (error) {
       toast({
         title: "Analysis Failed",
-        description: error.message || "Failed to analyze text. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to analyze the text. Please try again.",
         variant: "destructive",
       });
-    },
-  });
+    } finally {
+      setIsAnalyzing(false);
+      setAnalysisProgress(0);
+      setAnalysisStatus("");
+    }
+  };
 
   const poemMutation = useMutation({
     mutationFn: async (poem: Poem) => {
@@ -109,7 +158,7 @@ export default function AnalysisInterface() {
       return;
     }
 
-    analyzeMutation.mutate({
+    startAnalysis({
       title: formData.title || undefined,
       author: formData.author || undefined,
       sourceText: formData.sourceText,
@@ -336,12 +385,23 @@ export default function AnalysisInterface() {
               )}
             </div>
 
+            {/* Progress Bar */}
+            {isAnalyzing && (
+              <div className="mt-6 space-y-3">
+                <div className="flex justify-between text-sm">
+                  <span className="text-secondary">{analysisStatus}</span>
+                  <span className="text-secondary">{analysisProgress}%</span>
+                </div>
+                <Progress value={analysisProgress} className="w-full" />
+              </div>
+            )}
+
             <Button
               onClick={handleSubmit}
-              disabled={analyzeMutation.isPending}
+              disabled={isAnalyzing}
               className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 mt-6 text-[20px] font-bold"
             >
-              {analyzeMutation.isPending ? (
+              {isAnalyzing ? (
                 <>
                   <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                   Analyzing...
