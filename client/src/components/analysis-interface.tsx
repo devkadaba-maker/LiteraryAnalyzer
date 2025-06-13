@@ -148,7 +148,7 @@ export default function AnalysisInterface() {
         <Card className="glass-morphism float-animation mb-12 border border-white/30">
           <CardContent className="p-8">
             <div className="text-center mb-8">
-              <h3 className="text-4xl font-modern font-bold text-white mb-3">
+              <h3 className="text-4xl font-modern font-bold mb-3 text-[#323232]">
                 Literary Analysis
               </h3>
               <p className="text-white/90 text-lg">
