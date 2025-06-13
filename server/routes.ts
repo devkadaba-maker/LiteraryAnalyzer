@@ -93,31 +93,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sendProgress
         );
         
-        // Filter themes with 3 or more quotes, but include all custom themes regardless
-        const filteredThemes = themes.filter(theme => {
-          // Always include custom themes if they were requested
-          if (validatedData.customThemes && validatedData.customThemes.length > 0) {
-            const isCustomTheme = validatedData.customThemes.some(customTheme => 
-              theme.title.toLowerCase().includes(customTheme.toLowerCase()) ||
-              customTheme.toLowerCase().includes(theme.title.toLowerCase())
-            );
-            if (isCustomTheme) return true;
-          }
-          // For non-custom themes, include if they have 3 or more quotes (realistic threshold)
-          return theme.quotes && theme.quotes.length >= 3;
-        });
+        // Sort themes by quote count (descending) and take top 3
+        const sortedThemes = themes
+          .sort((a, b) => (b.quotes?.length || 0) - (a.quotes?.length || 0))
+          .slice(0, 3);
         
-        // Debug logging for theme filtering
+        // Debug logging for theme selection
         themes.forEach((theme, index) => {
           console.log(`Theme ${index + 1}: "${theme.title}" has ${theme.quotes?.length || 0} quotes`);
-          if (theme.quotes && theme.quotes.length >= 3) {
-            console.log(`  -> Theme should pass filter (has ${theme.quotes.length} >= 3 quotes)`);
-          } else {
-            console.log(`  -> Theme fails filter (has ${theme.quotes?.length || 0} < 3 quotes)`);
-          }
         });
         
-        console.log(`Analysis complete: ${themes.length} themes found, ${filteredThemes.length} themes after filtering`);
+        console.log(`Analysis complete: ${themes.length} themes found, showing top ${sortedThemes.length} themes by quote count`);
         
         sendProgress(100, 'Analysis complete!');
         
@@ -125,7 +111,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           title: validatedData.title,
           author: validatedData.author,
           sourceText: validatedData.sourceText,
-          themes: filteredThemes.map((theme, index) => ({
+          themes: sortedThemes.map((theme: any, index: number) => ({
             ...theme,
             color: THEME_COLORS[index % THEME_COLORS.length]
           }))
@@ -395,25 +381,32 @@ Return ONLY valid JSON using this exact structure:
         const themeDesc = descMatches[i] ? descMatches[i][1] : 
                          `Analysis of ${themeTitle} theme`;
         
-        const quoteText = textMatches[i] ? textMatches[i][1] : 
-                         "Quote from the text";
+        // Extract multiple quotes per theme
+        const themeQuotes = [];
+        const quotesPerTheme = Math.min(3, textMatches.length);
+        
+        for (let q = 0; q < quotesPerTheme; q++) {
+          const quoteIndex = (i * quotesPerTheme) + q;
+          const quoteText = textMatches[quoteIndex] ? textMatches[quoteIndex][1] : 
+                           `Quote ${q + 1} from the text`;
+          
+          themeQuotes.push({
+            text: quoteText,
+            context: "Analysis of this quote reveals important literary elements.",
+            lineNumbers: `${q + 1}`,
+            technique: {
+              name: "Literary Device",
+              description: "The technique enhances the meaning and impact of the text."
+            }
+          });
+        }
         
         themes.push({
           id: `theme${i + 1}`,
           title: themeTitle,
           description: themeDesc,
           color: THEME_COLORS[i % THEME_COLORS.length],
-          quotes: [
-            {
-              text: quoteText,
-              context: "Analysis of this quote reveals important literary elements.",
-              lineNumbers: "1",
-              technique: {
-                name: "Literary Device",
-                description: "The technique enhances the meaning and impact of the text."
-              }
-            }
-          ]
+          quotes: themeQuotes
         });
       }
       
