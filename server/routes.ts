@@ -93,7 +93,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           sendProgress
         );
         
-        // Filter themes with more than 5 quotes, but include all custom themes regardless
+        // Filter themes with 3 or more quotes, but include all custom themes regardless
         const filteredThemes = themes.filter(theme => {
           // Always include custom themes if they were requested
           if (validatedData.customThemes && validatedData.customThemes.length > 0) {
@@ -103,8 +103,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
             );
             if (isCustomTheme) return true;
           }
-          // For non-custom themes, only include if they have more than 5 quotes
-          return theme.quotes && theme.quotes.length > 5;
+          // For non-custom themes, include if they have 3 or more quotes (realistic threshold)
+          return theme.quotes && theme.quotes.length >= 3;
+        });
+        
+        // Debug logging for theme filtering
+        themes.forEach((theme, index) => {
+          console.log(`Theme ${index + 1}: "${theme.title}" has ${theme.quotes?.length || 0} quotes`);
+          if (theme.quotes && theme.quotes.length >= 3) {
+            console.log(`  -> Theme should pass filter (has ${theme.quotes.length} >= 3 quotes)`);
+          } else {
+            console.log(`  -> Theme fails filter (has ${theme.quotes?.length || 0} < 3 quotes)`);
+          }
         });
         
         console.log(`Analysis complete: ${themes.length} themes found, ${filteredThemes.length} themes after filtering`);
