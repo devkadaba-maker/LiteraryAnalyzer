@@ -472,9 +472,50 @@ Instructions:
                     />
                   </div>
                   {selectedFile && (
-                    <div className="bg-muted p-3 rounded-lg">
+                    <div className="bg-muted p-3 rounded-lg space-y-2">
                       <p className="text-sm font-medium">Selected file:</p>
                       <p className="text-xs text-muted-foreground">{selectedFile.name}</p>
+                      <Button
+                        onClick={async () => {
+                          const formData = new FormData();
+                          formData.append('textFile', selectedFile);
+                          
+                          try {
+                            const response = await fetch('/api/debug-upload', {
+                              method: 'POST',
+                              body: formData,
+                            });
+                            
+                            const result = await response.json();
+                            console.log('Debug result:', result);
+                            
+                            if (result.success) {
+                              toast({
+                                title: "File Debug Success",
+                                description: `File extracted: ${result.fileInfo.textLength} characters`,
+                              });
+                            } else {
+                              toast({
+                                title: "Debug Failed",
+                                description: result.error,
+                                variant: "destructive",
+                              });
+                            }
+                          } catch (error) {
+                            console.error('Debug error:', error);
+                            toast({
+                              title: "Debug Error",
+                              description: error.message,
+                              variant: "destructive",
+                            });
+                          }
+                        }}
+                        variant="outline"
+                        size="sm"
+                        className="w-full"
+                      >
+                        Test File Upload (Debug)
+                      </Button>
                     </div>
                   )}
                 </div>

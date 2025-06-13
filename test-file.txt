@@ -1,0 +1,11 @@
+This is a test literary text for analysis. It contains multiple themes and literary devices that should be properly analyzed by the system.
+
+The sun rises over the horizon, painting the sky with golden hues. This metaphor represents hope and new beginnings, a common theme in literature. The imagery creates a vivid picture in the reader's mind.
+
+In the darkness of the night, shadows dance across the walls. This personification gives life to inanimate objects, creating an eerie atmosphere. The symbolism of darkness often represents fear or uncertainty.
+
+Love conquers all obstacles in its path. This is a universal theme that appears in countless works of literature. The use of hyperbole emphasizes the power of love over all other forces.
+
+The old oak tree stood sentinel in the garden, its branches reaching toward heaven. This metaphor compares the tree to a guard, while the imagery appeals to our visual senses. The symbolism of trees often represents strength and endurance.
+
+Time is a thief that steals our youth. This personification gives human qualities to time, making it seem malevolent. The metaphor suggests that time takes something precious from us without permission.

@@ -130,6 +130,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Debug endpoint to test file upload
+  app.post("/api/debug-upload", upload.single('textFile'), async (req, res) => {
+    try {
+      console.log("=== DEBUG UPLOAD START ===");
+      console.log("Request body:", req.body);
+      console.log("Request file:", req.file ? "File present" : "No file");
+      
+      if (req.file) {
+        console.log("File details:", {
+          originalname: req.file.originalname,
+          mimetype: req.file.mimetype,
+          size: req.file.size,
+          buffer_length: req.file.buffer.length
+        });
+        
+        const text = req.file.buffer.toString('utf8');
+        console.log("Text extracted:", text.length, "characters");
+        console.log("First 500 chars:", text.substring(0, 500));
+        
+        return res.json({
+          success: true,
+          fileInfo: {
+            name: req.file.originalname,
+            size: req.file.size,
+            textLength: text.length,
+            preview: text.substring(0, 200)
+          }
+        });
+      } else {
+        return res.status(400).json({ error: "No file uploaded" });
+      }
+    } catch (error) {
+      console.error("Debug upload error:", error);
+      return res.status(500).json({ error: error instanceof Error ? error.message : 'Unknown error' });
+    }
+  });
+
   // Upload and analyze text file
   app.post("/api/upload-file", upload.single('textFile'), async (req, res) => {
     try {
