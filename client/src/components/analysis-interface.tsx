@@ -148,58 +148,61 @@ export default function AnalysisInterface() {
         <Card className="glass-card neon-border scan-animation mb-12">
           <CardContent className="p-8">
             <div className="text-center mb-8">
-              <h3 className="text-3xl font-playfair font-semibold text-primary mb-3">
-                Literary Analysis
+              <h3 className="text-4xl font-cyber font-bold text-primary neon-text mb-3">
+                AI LITERARY ANALYSIS
               </h3>
-              <p className="text-secondary text-lg">
-                Enter your text to begin analysis
+              <p className="text-accent text-lg font-mono">
+                &gt; Enter your text or upload a file to begin neural analysis
               </p>
             </div>
 
             <div className="space-y-6">
-              <div className="flex items-center justify-between mb-6">
+              <div className="flex items-center justify-between mb-6 glass-card p-4 neon-border">
                 <div className="flex items-center space-x-3">
-                  <BookOpen className="h-5 w-5 text-primary" />
-                  <Label htmlFor="mode-toggle" className="text-base font-medium text-secondary">
-                    {isPoetryMode ? "Poetry Mode" : "Book Mode"}
+                  <BookOpen className="h-5 w-5 text-accent neon-text" />
+                  <Label htmlFor="mode-toggle" className="text-base font-cyber font-medium text-accent">
+                    {isPoetryMode ? "POETRY MODE" : "BOOK MODE"}
                   </Label>
                 </div>
                 <div className="flex items-center space-x-3">
-                  <span className="text-sm text-secondary">Book</span>
+                  <span className="text-sm font-mono text-secondary">BOOK</span>
                   <Switch
                     id="mode-toggle"
                     checked={isPoetryMode}
                     onCheckedChange={setIsPoetryMode}
+                    className="neon-glow"
                   />
-                  <span className="text-sm text-secondary">Poetry</span>
+                  <span className="text-sm font-mono text-secondary">POETRY</span>
                 </div>
               </div>
               
               <div className="space-y-4">
                 <div>
-                  <Label htmlFor="title" className="text-base font-medium text-secondary">
-                    {isPoetryMode ? "Poem Title" : "Book/Chapter Title"} (Optional)
+                  <Label htmlFor="title" className="text-base font-cyber font-medium text-accent">
+                    {isPoetryMode ? "POEM TITLE" : "BOOK/CHAPTER TITLE"} [OPTIONAL]
                   </Label>
                   <Input
                     id="title"
-                    placeholder={isPoetryMode ? "Enter poem title" : "Enter book or chapter title"}
+                    placeholder={isPoetryMode ? "Enter poem title..." : "Enter book or chapter title..."}
                     value={formData.title}
                     onChange={(e) =>
                       setFormData({ ...formData, title: e.target.value })
                     }
+                    className="glass-card neon-border font-mono focus:neon-glow"
                   />
                 </div>
                 <div>
-                  <Label htmlFor="author" className="text-base font-medium text-secondary">
-                    {isPoetryMode ? "Poet" : "Author"} (Optional)
+                  <Label htmlFor="author" className="text-base font-cyber font-medium text-accent">
+                    {isPoetryMode ? "POET" : "AUTHOR"} [OPTIONAL]
                   </Label>
                   <Input
                     id="author"
-                    placeholder={isPoetryMode ? "Enter poet name" : "Enter author name"}
+                    placeholder={isPoetryMode ? "Enter poet name..." : "Enter author name..."}
                     value={formData.author}
                     onChange={(e) =>
                       setFormData({ ...formData, author: e.target.value })
                     }
+                    className="glass-card neon-border font-mono focus:neon-glow"
                   />
                 </div>
               </div>
@@ -207,24 +210,24 @@ export default function AnalysisInterface() {
 
             <form onSubmit={handleSubmit} className="space-y-6">
               <div>
-                <Label htmlFor="sourceText" className="text-base font-medium text-secondary">
-                  {isPoetryMode ? "Poetry Text" : "Book Text"}
+                <Label htmlFor="sourceText" className="text-base font-cyber font-medium text-accent">
+                  {isPoetryMode ? "POETRY TEXT" : "BOOK TEXT"} [REQUIRED]
                 </Label>
                 <Textarea
                   id="sourceText"
                   placeholder={isPoetryMode 
-                    ? "Paste or type your poem here..." 
-                    : "Paste or type your book excerpt here..."
+                    ? "> Paste or type your poem here..." 
+                    : "> Paste or type your book excerpt here..."
                   }
                   value={formData.sourceText}
                   onChange={(e) =>
                     setFormData({ ...formData, sourceText: e.target.value })
                   }
-                  className="min-h-[200px] font-mono text-sm resize-y"
+                  className="min-h-[200px] font-mono text-sm resize-y glass-card neon-border focus:neon-glow circuit-pattern"
                   required
                 />
-                <p className="text-xs text-muted-foreground mt-1">
-                  Minimum 50 characters required
+                <p className="text-xs font-mono text-accent mt-1">
+                  {'>'} Minimum 50 characters required for neural processing
                 </p>
               </div>
 
