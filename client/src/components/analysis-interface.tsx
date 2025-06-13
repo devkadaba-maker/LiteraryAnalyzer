@@ -71,18 +71,21 @@ export default function AnalysisInterface() {
           if (line.startsWith('data: ')) {
             try {
               const data = JSON.parse(line.slice(6));
+              console.log('SSE received:', data);
               
               if (data.progress !== undefined) {
                 setAnalysisProgress(data.progress);
                 setAnalysisStatus(data.status || "");
               }
               
-              if (data.complete && data.analysisId) {
+              if (data.type === 'complete' && data.analysisId) {
+                console.log('Completion event received, fetching analysis:', data.analysisId);
                 // Fetch the completed analysis separately to avoid SSE size limits
                 try {
                   const response = await fetch(`/api/analyses/${data.analysisId}`);
                   if (response.ok) {
                     const analysis = await response.json();
+                    console.log('Analysis fetched successfully:', analysis);
                     setCurrentAnalysisId(analysis.id);
                     queryClient.invalidateQueries({ queryKey: ["/api/analyses"] });
                     toast({
@@ -96,6 +99,7 @@ export default function AnalysisInterface() {
                         element.scrollIntoView({ behavior: "smooth", block: "start" });
                       }
                     }, 100);
+                    return; // Exit the reader loop since we're done
                   } else {
                     throw new Error('Failed to fetch completed analysis');
                   }
@@ -109,11 +113,11 @@ export default function AnalysisInterface() {
                 }
               }
               
-              if (data.error) {
+              if (data.type === 'error') {
                 throw new Error(data.error);
               }
             } catch (parseError) {
-              console.log("Could not parse SSE data:", line);
+              console.log("Could not parse SSE data:", line, parseError);
             }
           }
         }
