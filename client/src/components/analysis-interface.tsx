@@ -398,17 +398,17 @@ export default function AnalysisInterface() {
                     });
                   }}
                   disabled={uploadFileMutation.isPending}
-                  className="w-full bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 text-[20px] font-bold"
                 >
                   {uploadFileMutation.isPending ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                      Analyzing File...
+                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                      Analyzing...
                     </>
                   ) : (
                     <>
-                      <Upload className="w-4 h-4 mr-2" />
-                      Analyze File
+                      <Sparkles className="mr-2 h-5 w-5" />
+                      Analyze Literature
                     </>
                   )}
                 </Button>
@@ -515,17 +515,17 @@ export default function AnalysisInterface() {
                         <Button
                           onClick={handleAnalyzeSelectedPoem}
                           disabled={analyzePoemMutation.isPending}
-                          className="w-full mt-4 bg-accent hover:bg-blue-600 text-white"
+                          className="w-full mt-4 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 text-[20px] font-bold"
                         >
                           {analyzePoemMutation.isPending ? (
                             <>
-                              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                              Analyzing Poem...
+                              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                              Analyzing...
                             </>
                           ) : (
                             <>
-                              <Sparkles className="mr-2 h-4 w-4" />
-                              Analyze This Poem
+                              <Sparkles className="mr-2 h-5 w-5" />
+                              Analyze Literature
                             </>
                           )}
                         </Button>
@@ -595,7 +595,7 @@ export default function AnalysisInterface() {
             <Button
               onClick={handleSubmit}
               disabled={analyzeMutation.isPending}
-              className="w-full bg-primary hover:bg-gray-700 text-white py-4 mt-6 text-[20px] font-bold text-justify"
+              className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 mt-6 text-[20px] font-bold"
             >
               {analyzeMutation.isPending ? (
                 <>
