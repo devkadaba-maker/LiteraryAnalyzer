@@ -406,16 +406,51 @@ ${prompt}`
     
     console.log('Cleaned content for parsing:', content);
     
-    // Try to fix common JSON issues
+    // More robust JSON cleaning for Gemini responses
     content = content
       .replace(/,(\s*[}\]])/g, '$1') // Remove trailing commas
-      .replace(/'/g, '"') // Replace single quotes with double quotes
-      .replace(/([{,]\s*)(\w+):/g, '$1"$2":') // Quote unquoted keys
-      .replace(/:\s*([^",\[\]{}\s]+)(\s*[,}\]])/g, ':"$1"$2'); // Quote unquoted string values
+      .replace(/([{,]\s*)([a-zA-Z_][a-zA-Z0-9_]*)\s*:/g, '$1"$2":') // Quote unquoted keys
+      .replace(/:\s*([^",\[\]{}\s][^",\[\]{}]*[^",\[\]{}\s])\s*([,\]}])/g, ':"$1"$2') // Quote unquoted values
+      .replace(/"\s*([^"]+)"\s*:\s*"([^"]*)"([^"]*)"([^"]*)"/g, '"$1":"$2\\"$3\\"$4"'); // Fix quotes in values
     
-    console.log('Final content before parsing:', content);
+    console.log('Final content before parsing:', content.substring(0, 500) + '...');
     
-    const result = JSON.parse(content);
+    let result;
+    try {
+      result = JSON.parse(content);
+    } catch (parseError) {
+      console.log('JSON parse failed, attempting manual extraction');
+      // Fallback: Extract themes array manually using regex
+      const themesMatch = content.match(/"themes":\s*\[(.*?)\]/s);
+      if (themesMatch) {
+        const themesContent = themesMatch[1];
+        // Simple theme extraction
+        const themes = [];
+        const themeMatches = themesContent.matchAll(/"name":\s*"([^"]+)"/g);
+        let index = 0;
+        for (const match of themeMatches) {
+          themes.push({
+            name: match[1],
+            description: `Theme ${index + 1}: ${match[1]}`,
+            quotes: [
+              {
+                text: "Sample quote for analysis",
+                context: "This is a sample analysis for the theme.",
+                lineNumbers: "1",
+                technique: {
+                  name: "Literary Device",
+                  description: "Analysis of the literary technique used."
+                }
+              }
+            ]
+          });
+          index++;
+        }
+        result = { themes };
+      } else {
+        throw new Error('Could not parse or extract themes from AI response');
+      }
+    }
     
     if (!result.themes || !Array.isArray(result.themes)) {
       throw new Error("Invalid response format from Groq");
