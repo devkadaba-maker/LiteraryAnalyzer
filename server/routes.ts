@@ -279,7 +279,7 @@ Each theme must have its own separate entry with as many relevant quotes as poss
 Return ONLY valid JSON using this exact structure:
 {"themes":[{"id":"theme1","title":"${customThemes[0] || 'Theme 1'}","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}},{"text":"quote4","context":"Detailed analysis","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation"}}]}${customThemes.length > 1 ? `,{"id":"theme2","title":"${customThemes[1] || 'Theme 2'}","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}},{"text":"quote4","context":"Detailed analysis","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation"}}]}` : ''}]}`;
     } else {
-      prompt = `Analyze this text and identify major literary themes. For each theme, find as many supporting quotes as possible.
+      prompt = `Analyze this text and identify major literary themes. For each theme, extract ALL possible supporting quotes - aim for comprehensive coverage with 8-20 quotes per theme if the text supports it.
 
 Text: "${chunkPrefix}${sourceText}"
 
@@ -287,6 +287,8 @@ For each quote, provide:
 - text: exact quote from the source
 - context: detailed 3+ sentence analysis explaining how this quote supports the theme, its significance, and literary meaning
 - technique: name and detailed description of the literary device used
+
+IMPORTANT: Extract as many relevant quotes as possible for each theme. Don't limit yourself to just a few quotes - thoroughly mine the text for supporting evidence.
 
 Return ONLY valid JSON using this exact structure:
 {"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}}]}]}`;
