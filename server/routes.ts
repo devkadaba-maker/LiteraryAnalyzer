@@ -350,33 +350,39 @@ Return ONLY valid JSON using this exact structure:
     }
     
     console.log('Final content before parsing:', content.substring(0, 500) + '...');
+    console.log('Full content length:', content.length);
     
     let result;
     try {
       result = JSON.parse(content);
+      console.log('JSON parsing successful');
     } catch (parseError) {
       console.log('JSON parse failed, attempting simplified extraction');
       
       // Extract multiple themes when JSON parsing fails
       const themes = [];
       
-      // Try to extract all theme titles, descriptions, contexts, and techniques with improved regex
-      const titleMatches = Array.from(content.matchAll(/"title":\s*"([^"]*(?:\\.[^"]*)*)"/g));
-      const descMatches = Array.from(content.matchAll(/"description":\s*"([^"]*(?:\\.[^"]*)*)"/g));
-      const textMatches = Array.from(content.matchAll(/"text":\s*"([^"]*(?:\\.[^"]*)*)"/g));
-      const contextMatches = Array.from(content.matchAll(/"context":\s*"([^"]*(?:\\.[^"]*)*)"/g));
-      const techniqueNameMatches = Array.from(content.matchAll(/"technique":\s*\{\s*"name":\s*"([^"]*(?:\\.[^"]*)*)"/g));
-      const techniqueDescMatches = Array.from(content.matchAll(/"technique":\s*\{[^}]*"description":\s*"([^"]*(?:\\.[^"]*)*)"/g));
+      // Enhanced regex patterns to extract content with better handling of escaped characters and multiline text
+      const titleMatches = Array.from(content.matchAll(/"title":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
+      const descMatches = Array.from(content.matchAll(/"description":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
+      const textMatches = Array.from(content.matchAll(/"text":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
+      const contextMatches = Array.from(content.matchAll(/"context":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
+      const techniqueNameMatches = Array.from(content.matchAll(/"name":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
+      const techniqueDescMatches = Array.from(content.matchAll(/"description":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
       
       console.log(`Fallback parsing found: ${titleMatches.length} titles, ${textMatches.length} quotes, ${contextMatches.length} contexts`);
       
       // Create themes for each title found
-      for (let i = 0; i < Math.max(titleMatches.length, (customThemes as string[])?.length || 1); i++) {
-        const themeTitle = titleMatches[i]?.[1] || 
-                          ((customThemes as string[]) && (customThemes as string[])[i]) || 
+      const numThemes = Math.max(titleMatches.length, (customThemes as string[])?.length || 1);
+      for (let i = 0; i < numThemes; i++) {
+        const titleMatch = titleMatches[i] as RegExpMatchArray | undefined;
+        const descMatch = descMatches[i] as RegExpMatchArray | undefined;
+        
+        const themeTitle = (titleMatch?.[1]) || 
+                          ((customThemes as string[])?.[i]) || 
                           `Literary Theme ${i + 1}`;
         
-        const themeDesc = descMatches[i]?.[1] || 
+        const themeDesc = (descMatch?.[1]) || 
                          `This theme explores ${themeTitle.toLowerCase()} as a central literary element in the text, examining how the author develops this concept through various narrative techniques and symbolic elements.`;
         
         // Extract quotes for this specific theme by parsing quote blocks
@@ -389,17 +395,38 @@ Return ONLY valid JSON using this exact structure:
         const endIndex = Math.min(startIndex + quotesPerTheme, totalQuotes);
         
         for (let q = startIndex; q < endIndex; q++) {
-          const quoteText = textMatches[q]?.[1];
+          const textMatch = textMatches[q] as RegExpMatchArray | undefined;
+          const quoteText = textMatch?.[1];
           
           if (quoteText) {
-            const contextText = contextMatches[q]?.[1] || 
-                               `This quote illustrates the theme of ${themeTitle} through powerful imagery and symbolism. The language used here contributes significantly to the overall thematic development, revealing deeper meanings and emotional resonance within the text.`;
+            // Find matching context for this quote with better search
+            let contextText = `This quote demonstrates the theme of ${themeTitle} through its literary elements and symbolic meaning. The text reveals important thematic development that contributes to the overall narrative impact.`;
             
-            const techniqueName = techniqueNameMatches[q]?.[1] || 
-                                  (q % 4 === 0 ? "Imagery" : q % 4 === 1 ? "Symbolism" : q % 4 === 2 ? "Metaphor" : "Literary Device");
+            // Try to find the actual context from the AI response
+            for (let c = 0; c < contextMatches.length; c++) {
+              const contextMatch = contextMatches[c] as RegExpMatchArray | undefined;
+              if (contextMatch?.[1] && contextMatch[1].length > 50) {
+                contextText = contextMatch[1];
+                break;
+              }
+            }
             
-            const techniqueDesc = techniqueDescMatches[q]?.[1] || 
-                                 `The author employs ${techniqueName.toLowerCase()} to enhance the thematic impact and create vivid sensory experiences for the reader. This technique deepens the emotional connection and reinforces the central message of ${themeTitle}.`;
+            // Find matching technique with better search
+            let techniqueName = "Literary Device";
+            let techniqueDesc = `This technique enhances the meaning and emotional impact of the text, contributing to the development of the ${themeTitle} theme.`;
+            
+            // Try to find actual technique data from the AI response
+            if (q < techniqueNameMatches.length) {
+              const nameMatch = techniqueNameMatches[q] as RegExpMatchArray | undefined;
+              if (nameMatch?.[1]) techniqueName = nameMatch[1];
+            }
+            
+            if (q < techniqueDescMatches.length) {
+              const descMatch = techniqueDescMatches[q] as RegExpMatchArray | undefined;
+              if (descMatch?.[1] && descMatch[1].length > 20) {
+                techniqueDesc = descMatch[1];
+              }
+            }
             
             themeQuotes.push({
               text: quoteText,
