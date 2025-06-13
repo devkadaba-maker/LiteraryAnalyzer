@@ -198,7 +198,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (isPDF) {
         console.log("Detected PDF file - requesting plain text conversion...");
         return res.status(400).json({ 
-          message: "PDF files require conversion to plain text. Please save your PDF as a .txt file and upload again, or use our PDF converter tool above." 
+          message: "Your file contains PDF data instead of readable text. Please use the PDF converter tool above to extract the text content, then upload the resulting .txt file." 
         });
       } else {
         // Extract text from regular text file

@@ -168,27 +168,50 @@ export default function AnalysisInterface() {
 
   const handlePdfConvert = async (file: File) => {
     try {
-      // Simple PDF text extraction - read as text
-      const text = await file.text();
-      setConvertedText(text);
-      toast({
-        title: "PDF Converted",
-        description: "Your PDF has been converted to text. Please download the .txt file below.",
-      });
-    } catch (error) {
-      // If direct text reading fails, show manual instruction
-      setConvertedText(`Please copy the text content from your PDF file and paste it here.
+      // Check if it's actually a PDF file
+      const buffer = await file.arrayBuffer();
+      const uint8Array = new Uint8Array(buffer);
+      const header = new TextDecoder().decode(uint8Array.slice(0, 5));
+      
+      if (header === '%PDF-') {
+        // Show manual instruction for PDF files
+        setConvertedText(`Your file is a PDF. Please manually copy the text content:
 
 Instructions:
-1. Open your PDF file
-2. Select all text (Ctrl+A or Cmd+A)
-3. Copy the text (Ctrl+C or Cmd+C)
+1. Open your PDF file in a PDF viewer
+2. Select all text content (Ctrl+A or Cmd+A)
+3. Copy the selected text (Ctrl+C or Cmd+C)
+4. Paste the text in the text area below
+5. Click "Download as .txt" to save the converted file
+
+This ensures you get clean, readable text for analysis.`);
+        
+        toast({
+          title: "PDF Detected",
+          description: "Please manually copy the text content from your PDF file.",
+        });
+      } else {
+        // For other files, read as text
+        const text = await file.text();
+        setConvertedText(text);
+        toast({
+          title: "File Converted",
+          description: "Your file content has been loaded. You can edit it below if needed.",
+        });
+      }
+    } catch (error) {
+      setConvertedText(`Error reading file. Please manually copy your content:
+
+Instructions:
+1. Open your file in an appropriate application
+2. Select all text content (Ctrl+A or Cmd+A)  
+3. Copy the selected text (Ctrl+C or Cmd+C)
 4. Paste it in the text area below
 5. Click "Download as .txt" to save the file`);
       
       toast({
         title: "Manual Conversion Required",
-        description: "Please copy and paste your PDF text content manually.",
+        description: "Please copy and paste your text content manually.",
         variant: "destructive",
       });
     }
@@ -391,12 +414,12 @@ Instructions:
                 {showConverter && (
                   <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 space-y-4">
                     <h3 className="font-semibold text-blue-800">PDF to Text Converter</h3>
-                    <div className="space-y-3">
-                      <div>
-                        <Label className="text-sm font-medium text-blue-700">Step 1: Select your PDF file</Label>
+                    <div className="space-y-4">
+                      <div className="bg-white p-4 rounded border">
+                        <h4 className="font-medium text-blue-800 mb-2">Option 1: Upload PDF File</h4>
                         <Input
                           type="file"
-                          accept=".pdf"
+                          accept=".pdf,.txt"
                           onChange={(e) => {
                             const file = e.target.files?.[0];
                             if (file) {
@@ -404,38 +427,36 @@ Instructions:
                               handlePdfConvert(file);
                             }
                           }}
-                          className="mt-1"
+                          className="mb-2"
+                        />
+                        <p className="text-xs text-blue-600">Upload your PDF or problem .txt file to get conversion instructions</p>
+                      </div>
+                      
+                      <div className="bg-white p-4 rounded border">
+                        <h4 className="font-medium text-blue-800 mb-2">Option 2: Paste Text Directly</h4>
+                        <Textarea
+                          value={convertedText}
+                          onChange={(e) => setConvertedText(e.target.value)}
+                          className="h-40"
+                          placeholder="Or paste your text content directly here..."
                         />
                       </div>
                       
                       {convertedText && (
-                        <>
-                          <div>
-                            <Label className="text-sm font-medium text-blue-700">Step 2: Review converted text</Label>
-                            <Textarea
-                              value={convertedText}
-                              onChange={(e) => setConvertedText(e.target.value)}
-                              className="mt-1 h-32"
-                              placeholder="Converted text will appear here..."
-                            />
-                          </div>
+                        <div className="space-y-3">
+                          <Button
+                            onClick={downloadTextFile}
+                            className="w-full bg-blue-600 hover:bg-blue-700"
+                          >
+                            Download Clean .txt File
+                          </Button>
                           
-                          <div>
-                            <Label className="text-sm font-medium text-blue-700">Step 3: Download as .txt file</Label>
-                            <Button
-                              onClick={downloadTextFile}
-                              className="w-full mt-2 bg-blue-600 hover:bg-blue-700"
-                            >
-                              Download .txt File
-                            </Button>
-                          </div>
-                          
-                          <div className="bg-blue-100 p-3 rounded">
-                            <p className="text-sm text-blue-800 font-medium">
-                              Step 4: Upload the downloaded .txt file using the file uploader below
+                          <div className="bg-green-100 p-3 rounded">
+                            <p className="text-sm text-green-800 font-medium">
+                              Next: Upload the downloaded .txt file using the file uploader below
                             </p>
                           </div>
-                        </>
+                        </div>
                       )}
                     </div>
                   </div>
