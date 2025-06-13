@@ -9,7 +9,7 @@ export default function Footer() {
           <div className="col-span-1 md:col-span-2">
             <div className="flex items-center space-x-2 mb-4">
               <BookOpen className="h-8 w-8 text-accent" />
-              <h1 className="text-2xl font-playfair font-bold">LitAnalyzer</h1>
+              <h1 className="text-2xl font-playfair font-bold">Literary Lens</h1>
             </div>
             <p className="text-gray-300 mb-4 max-w-md">
               Unlock the depths of literature with AI-powered analysis. Discover
@@ -91,7 +91,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-gray-600 mt-8 pt-8 text-center text-gray-400">
-          <p>&copy; 2024 LitAnalyzer. All rights reserved.</p>
+          <p>&copy; 2024 Literary Lens. All rights reserved.</p>
         </div>
       </div>
     </footer>

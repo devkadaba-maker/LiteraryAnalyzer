@@ -17,7 +17,7 @@ export default function Header() {
           <div className="flex items-center space-x-2">
             <BookOpen className="h-8 w-8 text-accent" />
             <h1 className="text-2xl font-playfair font-bold text-primary">
-              LitAnalyzer
+              Literary Lens
             </h1>
           </div>
           

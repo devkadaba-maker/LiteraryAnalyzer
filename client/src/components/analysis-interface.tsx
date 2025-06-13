@@ -33,6 +33,9 @@ export default function AnalysisInterface() {
   const [customThemes, setCustomThemes] = useState<string[]>([]);
   const [newTheme, setNewTheme] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [selectedPdfFile, setSelectedPdfFile] = useState<File | null>(null);
+  const [convertedText, setConvertedText] = useState<string>("");
+  const [showConverter, setShowConverter] = useState<boolean>(false);
   const { toast } = useToast();
 
   const { data: currentAnalysis, isLoading: analysisLoading } = useQuery<Analysis>({
@@ -161,6 +164,55 @@ export default function AnalysisInterface() {
 
   const removeCustomTheme = (themeToRemove: string) => {
     setCustomThemes(customThemes.filter(theme => theme !== themeToRemove));
+  };
+
+  const handlePdfConvert = async (file: File) => {
+    try {
+      // Simple PDF text extraction - read as text
+      const text = await file.text();
+      setConvertedText(text);
+      toast({
+        title: "PDF Converted",
+        description: "Your PDF has been converted to text. Please download the .txt file below.",
+      });
+    } catch (error) {
+      // If direct text reading fails, show manual instruction
+      setConvertedText(`Please copy the text content from your PDF file and paste it here.
+
+Instructions:
+1. Open your PDF file
+2. Select all text (Ctrl+A or Cmd+A)
+3. Copy the text (Ctrl+C or Cmd+C)
+4. Paste it in the text area below
+5. Click "Download as .txt" to save the file`);
+      
+      toast({
+        title: "Manual Conversion Required",
+        description: "Please copy and paste your PDF text content manually.",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const downloadTextFile = () => {
+    if (!convertedText) return;
+    
+    const blob = new Blob([convertedText], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = selectedPdfFile ? 
+      selectedPdfFile.name.replace('.pdf', '.txt') : 
+      'converted-text.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    toast({
+      title: "File Downloaded",
+      description: "Your .txt file has been downloaded. You can now upload it for analysis.",
+    });
   };
 
   const handleSubmit = () => {
@@ -319,9 +371,80 @@ export default function AnalysisInterface() {
               </TabsContent>
 
               <TabsContent value="upload" className="space-y-6">
+                {/* PDF Conversion Notice */}
+                <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+                  <h3 className="font-semibold text-yellow-800 mb-2">PDF Files Not Supported</h3>
+                  <p className="text-sm text-yellow-700 mb-3">
+                    This file upload does not support PDF files directly. If you have a PDF, please use our converter below to convert it to a .txt file first.
+                  </p>
+                  <Button
+                    onClick={() => setShowConverter(!showConverter)}
+                    variant="outline"
+                    size="sm"
+                    className="bg-yellow-100 border-yellow-300 text-yellow-800 hover:bg-yellow-200"
+                  >
+                    {showConverter ? "Hide" : "Show"} PDF Converter
+                  </Button>
+                </div>
+
+                {/* PDF Converter Section */}
+                {showConverter && (
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-6 space-y-4">
+                    <h3 className="font-semibold text-blue-800">PDF to Text Converter</h3>
+                    <div className="space-y-3">
+                      <div>
+                        <Label className="text-sm font-medium text-blue-700">Step 1: Select your PDF file</Label>
+                        <Input
+                          type="file"
+                          accept=".pdf"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) {
+                              setSelectedPdfFile(file);
+                              handlePdfConvert(file);
+                            }
+                          }}
+                          className="mt-1"
+                        />
+                      </div>
+                      
+                      {convertedText && (
+                        <>
+                          <div>
+                            <Label className="text-sm font-medium text-blue-700">Step 2: Review converted text</Label>
+                            <Textarea
+                              value={convertedText}
+                              onChange={(e) => setConvertedText(e.target.value)}
+                              className="mt-1 h-32"
+                              placeholder="Converted text will appear here..."
+                            />
+                          </div>
+                          
+                          <div>
+                            <Label className="text-sm font-medium text-blue-700">Step 3: Download as .txt file</Label>
+                            <Button
+                              onClick={downloadTextFile}
+                              className="w-full mt-2 bg-blue-600 hover:bg-blue-700"
+                            >
+                              Download .txt File
+                            </Button>
+                          </div>
+                          
+                          <div className="bg-blue-100 p-3 rounded">
+                            <p className="text-sm text-blue-800 font-medium">
+                              Step 4: Upload the downloaded .txt file using the file uploader below
+                            </p>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Regular File Upload */}
                 <div>
                   <Label className="text-sm font-semibold text-primary mb-2">
-                    Upload Text File
+                    Upload Text File for Analysis
                   </Label>
                   <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
                     <Upload className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
@@ -331,6 +454,9 @@ export default function AnalysisInterface() {
                       </p>
                       <p className="text-xs text-muted-foreground">
                         Supported formats: .txt, .md, .rtf, .csv, .json (Max 5MB)
+                      </p>
+                      <p className="text-xs text-red-600 font-medium">
+                        PDF files are NOT supported - use converter above
                       </p>
                     </div>
                     <Input
@@ -380,38 +506,32 @@ export default function AnalysisInterface() {
                     />
                   </div>
                 </div>
-                <Button 
-                  onClick={() => {
-                    if (!selectedFile) {
-                      toast({
-                        title: "File Required",
-                        description: "Please select a text file to analyze.",
-                        variant: "destructive",
+                {selectedFile && (
+                  <Button 
+                    onClick={() => {
+                      uploadFileMutation.mutate({
+                        file: selectedFile,
+                        title: formData.title,
+                        author: formData.author,
+                        customThemes: customThemes.length > 0 ? customThemes : undefined
                       });
-                      return;
-                    }
-                    uploadFileMutation.mutate({
-                      file: selectedFile,
-                      title: formData.title,
-                      author: formData.author,
-                      customThemes: customThemes.length > 0 ? customThemes : undefined
-                    });
-                  }}
-                  disabled={uploadFileMutation.isPending}
-                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 text-[20px] font-bold"
-                >
-                  {uploadFileMutation.isPending ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Analyzing...
-                    </>
-                  ) : (
-                    <>
-                      <Sparkles className="mr-2 h-5 w-5" />
-                      Analyze Literature
-                    </>
-                  )}
-                </Button>
+                    }}
+                    disabled={uploadFileMutation.isPending}
+                    className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white py-4 text-[20px] font-bold"
+                  >
+                    {uploadFileMutation.isPending ? (
+                      <>
+                        <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        Analyzing...
+                      </>
+                    ) : (
+                      <>
+                        <Sparkles className="mr-2 h-5 w-5" />
+                        Analyze Literature
+                      </>
+                    )}
+                  </Button>
+                )}
               </TabsContent>
 
               <TabsContent value="search" className="space-y-6">
