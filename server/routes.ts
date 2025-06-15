@@ -383,7 +383,14 @@ Return ONLY valid JSON using this exact structure:
       const techniqueNameMatches = Array.from(content.matchAll(/"name":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
       const techniqueDescMatches = Array.from(content.matchAll(/"description":\s*"([^"\\]*(?:\\.[^"\\]*)*)"/g));
       
-      console.log(`Fallback parsing found: ${titleMatches.length} titles, ${textMatches.length} quotes, ${contextMatches.length} contexts`);
+      console.log(`Fallback parsing found: ${titleMatches.length} titles, ${textMatches.length} quotes, ${contextMatches.length} contexts, ${techniqueNameMatches.length} technique names, ${techniqueDescMatches.length} technique descriptions`);
+      
+      // Debug: Log first few contexts to see if they're different
+      console.log('First 3 contexts:');
+      for (let i = 0; i < Math.min(3, contextMatches.length); i++) {
+        const contextMatch = contextMatches[i] as RegExpMatchArray | undefined;
+        console.log(`Context ${i}: ${contextMatch?.[1]?.substring(0, 100)}...`);
+      }
       
       // Create themes for each title found
       const numThemes = Math.max(titleMatches.length, (customThemes as string[])?.length || 1);
@@ -421,32 +428,81 @@ Return ONLY valid JSON using this exact structure:
           globalUsedQuotes.add(quoteText);
           quotesAdded++;
           
-          // Find matching context for this quote with better search
+          // Find matching context for this specific quote
           let contextText = `This quote demonstrates the theme of ${themeTitle} through its literary elements and symbolic meaning. The text reveals important thematic development that contributes to the overall narrative impact.`;
           
-          // Try to find the actual context from the AI response, prioritizing longer, more detailed contexts
-          for (let c = 0; c < contextMatches.length; c++) {
-            const contextMatch = contextMatches[c] as RegExpMatchArray | undefined;
-            if (contextMatch?.[1] && contextMatch[1].length > 100) {
+          // Try to find the actual context from the AI response that corresponds to this quote
+          // Use a more sophisticated matching approach
+          let foundContext = false;
+          
+          // First try: exact quote index match
+          if (q < contextMatches.length) {
+            const contextMatch = contextMatches[q] as RegExpMatchArray | undefined;
+            if (contextMatch?.[1] && contextMatch[1].length > 50) {
               contextText = contextMatch[1];
-              break;
+              foundContext = true;
             }
           }
+          
+          // Second try: find any unused context that's meaningful
+          if (!foundContext) {
+            for (let c = 0; c < contextMatches.length; c++) {
+              const contextMatch = contextMatches[c] as RegExpMatchArray | undefined;
+              if (contextMatch?.[1] && contextMatch[1].length > 100 && !contextMatch[1].includes('This quote demonstrates')) {
+                contextText = contextMatch[1];
+                break;
+              }
+            }
+          }
+          
+          console.log(`Quote ${quotesAdded}: "${quoteText.substring(0, 30)}..." -> Context: "${contextText.substring(0, 50)}..."`);
           
           // Find matching technique with better search
           let techniqueName = "Literary Device";
           let techniqueDesc = `This technique enhances the meaning and emotional impact of the text, contributing to the development of the ${themeTitle} theme.`;
           
-          // Try to find actual technique data from the AI response
-          if (quotesAdded - 1 < techniqueNameMatches.length) {
-            const nameMatch = techniqueNameMatches[quotesAdded - 1] as RegExpMatchArray | undefined;
-            if (nameMatch?.[1]) techniqueName = nameMatch[1];
+          // Create a context-aware mapping to avoid duplicates
+          const usedContexts = new Set<string>();
+          
+          // Try to find actual technique data from the AI response that corresponds to this quote
+          let foundTechniqueName = false;
+          let foundTechniqueDesc = false;
+          
+          // First try: exact quote index match for technique
+          if (q < techniqueNameMatches.length) {
+            const nameMatch = techniqueNameMatches[q] as RegExpMatchArray | undefined;
+            if (nameMatch?.[1]) {
+              techniqueName = nameMatch[1];
+              foundTechniqueName = true;
+            }
           }
           
-          if (quotesAdded - 1 < techniqueDescMatches.length) {
-            const descMatch = techniqueDescMatches[quotesAdded - 1] as RegExpMatchArray | undefined;
+          if (q < techniqueDescMatches.length) {
+            const descMatch = techniqueDescMatches[q] as RegExpMatchArray | undefined;
             if (descMatch?.[1] && descMatch[1].length > 30) {
               techniqueDesc = descMatch[1];
+              foundTechniqueDesc = true;
+            }
+          }
+          
+          // Second try: find any unused technique data
+          if (!foundTechniqueName && techniqueNameMatches.length > 0) {
+            for (let t = 0; t < techniqueNameMatches.length; t++) {
+              const nameMatch = techniqueNameMatches[t] as RegExpMatchArray | undefined;
+              if (nameMatch?.[1] && nameMatch[1] !== "Literary Device") {
+                techniqueName = nameMatch[1];
+                break;
+              }
+            }
+          }
+          
+          if (!foundTechniqueDesc && techniqueDescMatches.length > 0) {
+            for (let t = 0; t < techniqueDescMatches.length; t++) {
+              const descMatch = techniqueDescMatches[t] as RegExpMatchArray | undefined;
+              if (descMatch?.[1] && descMatch[1].length > 50 && !descMatch[1].includes('This technique enhances')) {
+                techniqueDesc = descMatch[1];
+                break;
+              }
             }
           }
           
