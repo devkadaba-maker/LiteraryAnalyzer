@@ -18,6 +18,7 @@ export default function Header() {
             <BookOpen className="h-8 w-8 text-white" />
             <h1 className="text-2xl font-bold text-white">
               Literary Lens
+              <span className="text-sm font-normal ml-2 px-2 py-1 bg-blue-500/30 rounded-full border border-blue-400/50">v2</span>
             </h1>
           </div>
           

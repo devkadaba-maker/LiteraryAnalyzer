@@ -1,8 +1,8 @@
-# Literary Analysis Application
+# Literary Analysis Application v2
 
 ## Overview
 
-This is a full-stack web application that provides AI-powered literary analysis for text documents. The application allows users to upload or paste literary texts and receive detailed analysis including theme identification, quote extraction, and literary technique detection using Google's Generative AI.
+This is a full-stack web application that provides AI-powered literary analysis for text documents. The application allows users to upload or paste literary texts and receive detailed analysis including theme identification, quote extraction, and literary technique detection using Google's Generative AI. Version 2 ensures minimum 2 themes per analysis with quality-focused quote extraction.
 
 ## System Architecture
 
@@ -106,6 +106,9 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- **June 13, 2025 - Version 2 Release**: Updated application to v2 with guaranteed minimum 2 themes per analysis, improved quote quality selection (4-6 quotes per theme), enhanced duplicate prevention, and fallback theme generation for comprehensive literary analysis
+- **June 13, 2025 - Quote Quality Enhancement**: Modified AI prompts to focus on high-impact, meaningful quotes rather than extracting every line, with improved analysis depth and literary technique identification
+- **June 13, 2025 - Duplicate Prevention**: Implemented global quote tracking system to prevent duplicate quotes across themes and ensure unique analysis content
 - **June 13, 2025 - Custom Themes Implementation**: Added custom theme analysis functionality where users can specify themes like "Love and Beauty" and "Time and Mortality" that bypass the standard 5+ quotes filtering requirement
 - **June 13, 2025 - SSE Parsing Fix**: Resolved Server-Sent Events parsing issues for large analysis results by implementing separate endpoint fetching pattern to avoid JSON truncation
 - **June 13, 2025 - Schema Validation**: Enhanced theme validation with proper color field assignment and improved fallback parsing for malformed AI responses

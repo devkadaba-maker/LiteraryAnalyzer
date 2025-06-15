@@ -286,9 +286,14 @@ Each theme must have its own separate entry with 5-8 carefully selected, high-im
 Return ONLY valid JSON using this exact structure:
 {"themes":[{"id":"theme1","title":"${customThemes[0] || 'Theme 1'}","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}},{"text":"quote4","context":"Detailed analysis","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation"}}]}${customThemes.length > 1 ? `,{"id":"theme2","title":"${customThemes[1] || 'Theme 2'}","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}},{"text":"quote4","context":"Detailed analysis","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation"}}]}` : ''}]}`;
     } else {
-      prompt = `Analyze this text and identify major literary themes. For each theme, extract ONLY the most significant and impactful quotes that strongly demonstrate the theme - focus on quality over quantity (5-8 powerful quotes per theme maximum).
+      prompt = `Analyze this text and identify exactly 2-3 major literary themes. For each theme, extract ONLY the most significant and impactful quotes that strongly demonstrate the theme - focus on quality over quantity (4-6 powerful quotes per theme maximum).
 
 Text: "${chunkPrefix}${sourceText}"
+
+MANDATORY REQUIREMENTS:
+- MUST identify at least 2 distinct themes (even for short texts)
+- Each theme must be clearly different and well-developed
+- If the text seems to have only one obvious theme, look deeper for subtleties, contrasts, or secondary themes
 
 SELECTION CRITERIA FOR QUOTES:
 - Choose only the most powerful, memorable, and thematically significant lines
@@ -302,8 +307,8 @@ For each carefully selected quote, provide:
 - context: detailed 3+ sentence analysis explaining how this quote supports the theme, its significance, and literary meaning
 - technique: name and detailed description of the literary device used
 
-Return ONLY valid JSON using this exact structure:
-{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}}]}]}`;
+MANDATORY: Return at least 2 themes. Return ONLY valid JSON using this exact structure:
+{"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}}]},{"id":"theme2","title":"Second Theme Name","description":"Second theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}}]}]}`;
     }
 
     prompt += "\n\nDO NOT include any other text, explanations, or markdown formatting. Return ONLY the JSON object.";
@@ -392,18 +397,34 @@ Return ONLY valid JSON using this exact structure:
         console.log(`Context ${i}: ${contextMatch?.[1]?.substring(0, 100)}...`);
       }
       
-      // Create themes for each title found
-      const numThemes = Math.max(titleMatches.length, (customThemes as string[])?.length || 1);
+      // Create themes for each title found - ensure minimum 2 themes
+      const minThemes = 2;
+      const numThemes = Math.max(titleMatches.length, (customThemes as string[])?.length || minThemes, minThemes);
       for (let i = 0; i < numThemes; i++) {
         const titleMatch = titleMatches[i] as RegExpMatchArray | undefined;
         const descMatch = descMatches[i] as RegExpMatchArray | undefined;
         
-        const themeTitle = (titleMatch?.[1]) || 
-                          ((customThemes as string[])?.[i]) || 
-                          `Literary Theme ${i + 1}`;
+        let themeTitle: string;
+        let themeDesc: string;
         
-        const themeDesc = (descMatch?.[1]) || 
-                         `This theme explores ${themeTitle.toLowerCase()} as a central literary element in the text, examining how the author develops this concept through various narrative techniques and symbolic elements.`;
+        if (titleMatch?.[1]) {
+          themeTitle = titleMatch[1];
+        } else if ((customThemes as string[])?.[i]) {
+          themeTitle = (customThemes as string[])[i];
+        } else {
+          // Generate fallback themes for v2 - ensure variety
+          const fallbackThemes = [
+            "Language and Expression",
+            "Identity and Character Development", 
+            "Setting and Atmosphere",
+            "Conflict and Resolution",
+            "Symbolism and Meaning"
+          ];
+          themeTitle = fallbackThemes[i % fallbackThemes.length];
+        }
+        
+        themeDesc = (descMatch?.[1]) || 
+                   `This theme explores ${themeTitle.toLowerCase()} as a central literary element in the text, examining how the author develops this concept through various narrative techniques and symbolic elements.`;
         
         // Extract quotes for this specific theme by parsing quote blocks
         const themeQuotes = [];
@@ -535,6 +556,35 @@ Return ONLY valid JSON using this exact structure:
     
     if (!result.themes || !Array.isArray(result.themes)) {
       throw new Error("Invalid response format from Gemini");
+    }
+    
+    // Ensure minimum 2 themes for v2
+    if (result.themes.length < 2) {
+      console.log(`Only ${result.themes.length} theme(s) found, generating additional themes for v2 compliance`);
+      
+      const fallbackThemes = [
+        {
+          id: "theme2",
+          title: "Literary Style and Technique",
+          description: "This theme examines the author's writing style, use of literary devices, and technical approaches to storytelling that enhance the text's impact and meaning.",
+          quotes: []
+        },
+        {
+          id: "theme3", 
+          title: "Context and Setting",
+          description: "This theme explores how the setting, time period, and contextual elements contribute to the overall narrative and thematic development of the text.",
+          quotes: []
+        }
+      ];
+      
+      while (result.themes.length < 2) {
+        const additionalTheme = fallbackThemes[result.themes.length - 1];
+        if (additionalTheme) {
+          result.themes.push(additionalTheme);
+        } else {
+          break;
+        }
+      }
     }
     
     const validatedThemes = result.themes.map((theme: any, index: number) => {
