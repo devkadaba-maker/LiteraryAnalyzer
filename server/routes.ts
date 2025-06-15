@@ -266,29 +266,41 @@ ${themesList}
 
 Text: "${chunkPrefix}${sourceText}"
 
-You MUST create a separate theme analysis for each of the ${customThemes.length} themes listed above. For each theme, find ALL possible supporting quotes from the text - extract as many relevant quotes as you can find (aim for 8-15 quotes per theme if the text supports it).
+You MUST create a separate theme analysis for each of the ${customThemes.length} themes listed above. For each theme, find ONLY the most significant and powerful quotes that strongly demonstrate the theme - focus on quality over quantity (5-8 impactful quotes per theme maximum).
 
-For each quote, provide:
-- text: exact quote from the source
+SELECTION CRITERIA FOR QUOTES:
+- Choose only the most powerful, memorable, and thematically significant lines
+- Avoid selecting consecutive lines or every detail
+- Focus on lines with strong literary devices, symbolic meaning, or emotional impact
+- Skip mundane descriptive details unless they carry deep thematic weight
+- Ensure each quote adds unique insight to the theme
+
+For each carefully selected quote, provide:
+- text: exact quote from the source (choose impactful lines, not every line)
 - context: detailed 3+ sentence analysis explaining how this quote supports the theme
 - technique: name and detailed description of the literary device used
 
 MANDATORY: Your response must include ALL ${customThemes.length} themes: ${customThemes.join(', ')}.
-Each theme must have its own separate entry with as many relevant quotes as possible (8-15 quotes per theme if available).
+Each theme must have its own separate entry with 5-8 carefully selected, high-impact quotes.
 
 Return ONLY valid JSON using this exact structure:
 {"themes":[{"id":"theme1","title":"${customThemes[0] || 'Theme 1'}","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}},{"text":"quote4","context":"Detailed analysis","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation"}}]}${customThemes.length > 1 ? `,{"id":"theme2","title":"${customThemes[1] || 'Theme 2'}","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}},{"text":"quote4","context":"Detailed analysis","lineNumbers":"4","technique":{"name":"technique4","description":"Technique explanation"}}]}` : ''}]}`;
     } else {
-      prompt = `Analyze this text and identify major literary themes. For each theme, extract ALL possible supporting quotes - aim for comprehensive coverage with 8-20 quotes per theme if the text supports it.
+      prompt = `Analyze this text and identify major literary themes. For each theme, extract ONLY the most significant and impactful quotes that strongly demonstrate the theme - focus on quality over quantity (5-8 powerful quotes per theme maximum).
 
 Text: "${chunkPrefix}${sourceText}"
 
-For each quote, provide:
-- text: exact quote from the source
+SELECTION CRITERIA FOR QUOTES:
+- Choose only the most powerful, memorable, and thematically significant lines
+- Avoid selecting consecutive lines or every detail
+- Focus on lines with strong literary devices, symbolic meaning, or emotional impact
+- Skip mundane descriptive details unless they carry deep thematic weight
+- Ensure each quote adds unique insight to the theme
+
+For each carefully selected quote, provide:
+- text: exact quote from the source (choose impactful lines, not every line)
 - context: detailed 3+ sentence analysis explaining how this quote supports the theme, its significance, and literary meaning
 - technique: name and detailed description of the literary device used
-
-IMPORTANT: Extract as many relevant quotes as possible for each theme. Don't limit yourself to just a few quotes - thoroughly mine the text for supporting evidence.
 
 Return ONLY valid JSON using this exact structure:
 {"themes":[{"id":"theme1","title":"Theme Name","description":"Theme description","quotes":[{"text":"quote1","context":"Detailed analysis","lineNumbers":"1","technique":{"name":"technique1","description":"Technique explanation"}},{"text":"quote2","context":"Detailed analysis","lineNumbers":"2","technique":{"name":"technique2","description":"Technique explanation"}},{"text":"quote3","context":"Detailed analysis","lineNumbers":"3","technique":{"name":"technique3","description":"Technique explanation"}}]}]}`;
@@ -388,32 +400,36 @@ Return ONLY valid JSON using this exact structure:
         
         // Extract quotes for this specific theme by parsing quote blocks
         const themeQuotes = [];
+        const maxQuotesPerTheme = 6; // Limit to 6 quotes maximum per theme
         
-        // Find all quotes and distribute them among themes
+        // Find quotes for this theme, ensuring no duplicates and quality selection
+        let quotesAdded = 0;
         const totalQuotes = textMatches.length;
         const quotesPerTheme = Math.ceil(totalQuotes / Math.max(titleMatches.length, 1));
         const startIndex = i * quotesPerTheme;
         const endIndex = Math.min(startIndex + quotesPerTheme, totalQuotes);
         
-        for (let q = startIndex; q < endIndex; q++) {
+        for (let q = startIndex; q < endIndex && quotesAdded < maxQuotesPerTheme; q++) {
           const textMatch = textMatches[q] as RegExpMatchArray | undefined;
           const quoteText = textMatch?.[1];
           
-          // Skip if quote is already used globally or empty
-          if (!quoteText || globalUsedQuotes.has(quoteText)) {
+          // Skip if quote is already used globally, empty, or too short (likely not meaningful)
+          if (!quoteText || globalUsedQuotes.has(quoteText) || quoteText.length < 20) {
             continue;
           }
           
           globalUsedQuotes.add(quoteText);
+          quotesAdded++;
           
           // Find matching context for this quote with better search
           let contextText = `This quote demonstrates the theme of ${themeTitle} through its literary elements and symbolic meaning. The text reveals important thematic development that contributes to the overall narrative impact.`;
           
-          // Try to find the actual context from the AI response
-          if (q < contextMatches.length) {
-            const contextMatch = contextMatches[q] as RegExpMatchArray | undefined;
-            if (contextMatch?.[1] && contextMatch[1].length > 50) {
+          // Try to find the actual context from the AI response, prioritizing longer, more detailed contexts
+          for (let c = 0; c < contextMatches.length; c++) {
+            const contextMatch = contextMatches[c] as RegExpMatchArray | undefined;
+            if (contextMatch?.[1] && contextMatch[1].length > 100) {
               contextText = contextMatch[1];
+              break;
             }
           }
           
@@ -422,14 +438,14 @@ Return ONLY valid JSON using this exact structure:
           let techniqueDesc = `This technique enhances the meaning and emotional impact of the text, contributing to the development of the ${themeTitle} theme.`;
           
           // Try to find actual technique data from the AI response
-          if (q < techniqueNameMatches.length) {
-            const nameMatch = techniqueNameMatches[q] as RegExpMatchArray | undefined;
+          if (quotesAdded - 1 < techniqueNameMatches.length) {
+            const nameMatch = techniqueNameMatches[quotesAdded - 1] as RegExpMatchArray | undefined;
             if (nameMatch?.[1]) techniqueName = nameMatch[1];
           }
           
-          if (q < techniqueDescMatches.length) {
-            const descMatch = techniqueDescMatches[q] as RegExpMatchArray | undefined;
-            if (descMatch?.[1] && descMatch[1].length > 20) {
+          if (quotesAdded - 1 < techniqueDescMatches.length) {
+            const descMatch = techniqueDescMatches[quotesAdded - 1] as RegExpMatchArray | undefined;
+            if (descMatch?.[1] && descMatch[1].length > 30) {
               techniqueDesc = descMatch[1];
             }
           }
@@ -437,7 +453,7 @@ Return ONLY valid JSON using this exact structure:
           themeQuotes.push({
             text: quoteText,
             context: contextText,
-            lineNumbers: `${themeQuotes.length + 1}`,
+            lineNumbers: `${quotesAdded}`,
             technique: {
               name: techniqueName,
               description: techniqueDesc
