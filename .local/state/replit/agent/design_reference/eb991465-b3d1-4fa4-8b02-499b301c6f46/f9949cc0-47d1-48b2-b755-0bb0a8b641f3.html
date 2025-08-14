@@ -1,0 +1,563 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LitAnalyzer - AI-Powered Literary Analysis</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary': '#2D3748',
+                        'secondary': '#4A5568',
+                        'accent': '#3182CE',
+                        'highlight': '#F7FAFC',
+                        'text': '#1A202C'
+                    },
+                    fontFamily: {
+                        'playfair': ['Playfair Display', 'serif'],
+                        'inter': ['Inter', 'sans-serif'],
+                        'garamond': ['Cormorant Garamond', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white font-inter text-text">
+    
+    <!-- @COMPONENT: Header -->
+    <header class="bg-white border-b border-gray-100 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <i class="fas fa-book-open text-accent text-2xl"></i>
+                    <h1 class="text-2xl font-playfair font-bold text-primary">LitAnalyzer</h1>
+                </div>
+                <nav class="hidden md:flex space-x-8">
+                    <a href="#analyze" class="text-secondary hover:text-primary transition-colors font-medium">Analyze</a>
+                    <a href="#about" class="text-secondary hover:text-primary transition-colors font-medium">About</a>
+                    <a href="#examples" class="text-secondary hover:text-primary transition-colors font-medium">Examples</a>
+                </nav>
+                <button class="md:hidden text-secondary hover:text-primary">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+    <!-- @END_COMPONENT: Header -->
+
+    <!-- @COMPONENT: Hero Section -->
+    <section class="bg-gradient-to-br from-highlight to-white py-20">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <h2 class="text-5xl md:text-6xl font-playfair font-bold text-primary mb-6 leading-tight">
+                Discover the Hidden 
+                <span class="text-accent">Depths</span> 
+                of Literature
+            </h2>
+            <p class="text-xl text-secondary mb-8 max-w-2xl mx-auto leading-relaxed">
+                AI-powered literary analysis that identifies key themes, extracts supporting quotes, 
+                and explains literary techniques from any text or published work.
+            </p>
+            <button data-event="click:scrollToAnalyzer" class="bg-accent hover:bg-blue-600 text-white px-8 py-4 rounded-lg font-semibold text-lg transition-all shadow-lg hover:shadow-xl">
+                Start Analyzing
+                <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Hero Section -->
+
+    <!-- @COMPONENT: Analysis Interface -->
+    <section id="analyze" class="py-16 bg-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Analysis Input Card -->
+            <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-8 mb-12">
+                <div class="text-center mb-8">
+                    <h3 class="text-3xl font-playfair font-semibold text-primary mb-3">Literary Analysis</h3>
+                    <p class="text-secondary text-lg">Enter your text or search for a published work to begin analysis</p>
+                </div>
+
+                <!-- Input Tabs -->
+                <div class="flex flex-col sm:flex-row gap-4 mb-8">
+                    <button id="textTab" class="flex-1 bg-accent text-white px-6 py-3 rounded-lg font-medium transition-all">
+                        <i class="fas fa-edit mr-2"></i>
+                        Direct Text Input
+                    </button>
+                    <button id="searchTab" class="flex-1 bg-highlight text-secondary hover:bg-gray-100 px-6 py-3 rounded-lg font-medium transition-all">
+                        <i class="fas fa-search mr-2"></i>
+                        Search Books/Poems
+                    </button>
+                </div>
+
+                <!-- Text Input Interface -->
+                <div id="textInput" class="space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-primary mb-2">Text to Analyze</label>
+                        <textarea 
+                            data-bind="analysisText"
+                            placeholder="Paste your text here for analysis. This could be a poem, short story excerpt, or any literary text you'd like to explore..."
+                            class="w-full h-48 p-4 border border-gray-200 rounded-lg font-garamond text-base leading-relaxed resize-none focus:ring-2 focus:ring-accent focus:border-transparent"
+                            data-mock="true"
+                        ></textarea>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-primary mb-2">Title (Optional)</label>
+                            <input 
+                                type="text" 
+                                placeholder="Enter title of the work"
+                                class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
+                                data-mock="true"
+                            />
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-primary mb-2">Author (Optional)</label>
+                            <input 
+                                type="text" 
+                                placeholder="Enter author name"
+                                class="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
+                                data-mock="true"
+                            />
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Interface (Hidden by default) -->
+                <div id="searchInput" class="hidden space-y-6">
+                    <div>
+                        <label class="block text-sm font-semibold text-primary mb-2">Search for a Work</label>
+                        <div class="relative">
+                            <input 
+                                type="text" 
+                                placeholder="Search for books, poems, or authors..."
+                                class="w-full p-4 pr-12 border border-gray-200 rounded-lg focus:ring-2 focus:ring-accent focus:border-transparent"
+                                data-mock="true"
+                            />
+                            <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-secondary hover:text-primary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Mock Search Results -->
+                    <div class="space-y-3" data-mock="true">
+                        <div class="p-4 border border-gray-200 rounded-lg hover:bg-highlight cursor-pointer transition-colors">
+                            <h4 class="font-semibold text-primary">To Kill a Mockingbird</h4>
+                            <p class="text-sm text-secondary">by Harper Lee</p>
+                        </div>
+                        <div class="p-4 border border-gray-200 rounded-lg hover:bg-highlight cursor-pointer transition-colors">
+                            <h4 class="font-semibold text-primary">The Road Not Taken</h4>
+                            <p class="text-sm text-secondary">by Robert Frost</p>
+                        </div>
+                    </div>
+                </div>
+
+                <button 
+                    data-event="click:startAnalysis"
+                    class="w-full bg-primary hover:bg-gray-700 text-white py-4 rounded-lg font-semibold text-lg transition-all mt-6"
+                >
+                    <i class="fas fa-analytics mr-2"></i>
+                    Analyze Literature
+                </button>
+            </div>
+
+            <!-- Sample Analysis Results -->
+            <div id="analysisResults" class="space-y-8">
+                <div class="text-center mb-12">
+                    <h3 class="text-3xl font-playfair font-semibold text-primary mb-3">Analysis Results</h3>
+                    <div class="flex items-center justify-center space-x-4 text-secondary">
+                        <span class="font-medium">"The Road Not Taken" by Robert Frost</span>
+                        <span class="text-gray-300">•</span>
+                        <span class="text-sm">4 themes identified</span>
+                    </div>
+                </div>
+
+                <!-- @MAP: themes.map(theme => ( -->
+                <!-- Theme Card 1: Choice and Decision Making -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-accent to-blue-500 p-6">
+                        <h4 class="text-2xl font-playfair font-semibold text-white mb-2">Choice and Decision Making</h4>
+                        <p class="text-blue-100">The central theme exploring life's pivotal moments and their consequences</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <!-- Supporting Quotes -->
+                        <div class="mb-8">
+                            <h5 class="text-lg font-semibold text-primary mb-4 flex items-center">
+                                <i class="fas fa-quote-left text-accent mr-2"></i>
+                                Supporting Evidence
+                            </h5>
+                            <div class="space-y-4">
+                                <blockquote class="bg-highlight p-6 rounded-lg border-l-4 border-accent">
+                                    <p class="font-garamond text-lg text-primary italic mb-3">
+                                        "Two roads diverged in a yellow wood, / And sorry I could not travel both"
+                                    </p>
+                                    <p class="text-sm text-secondary">
+                                        <strong>Line 1-2:</strong> Establishes the central metaphor of choice between two paths
+                                    </p>
+                                </blockquote>
+                                <blockquote class="bg-highlight p-6 rounded-lg border-l-4 border-accent">
+                                    <p class="font-garamond text-lg text-primary italic mb-3">
+                                        "I took the one less traveled by, / And that has made all the difference"
+                                    </p>
+                                    <p class="text-sm text-secondary">
+                                        <strong>Line 19-20:</strong> Reflects on the impact of choosing the unconventional path
+                                    </p>
+                                </blockquote>
+                            </div>
+                        </div>
+
+                        <!-- Literary Techniques -->
+                        <div>
+                            <h5 class="text-lg font-semibold text-primary mb-4 flex items-center">
+                                <i class="fas fa-tools text-accent mr-2"></i>
+                                Literary Techniques
+                            </h5>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h6 class="font-semibold text-primary mb-2">Extended Metaphor</h6>
+                                    <p class="text-sm text-secondary">The "roads" represent life choices, creating a sustained comparison throughout the poem</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h6 class="font-semibold text-primary mb-2">Symbolism</h6>
+                                    <p class="text-sm text-secondary">The "yellow wood" symbolizes a transitional period or crossroads in life</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme Card 2: Individualism -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-purple-500 to-purple-600 p-6">
+                        <h4 class="text-2xl font-playfair font-semibold text-white mb-2">Individualism and Self-Reliance</h4>
+                        <p class="text-purple-100">The value of making independent choices despite societal expectations</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="mb-8">
+                            <h5 class="text-lg font-semibold text-primary mb-4 flex items-center">
+                                <i class="fas fa-quote-left text-purple-500 mr-2"></i>
+                                Supporting Evidence
+                            </h5>
+                            <div class="space-y-4">
+                                <blockquote class="bg-highlight p-6 rounded-lg border-l-4 border-purple-500">
+                                    <p class="font-garamond text-lg text-primary italic mb-3">
+                                        "I took the one less traveled by"
+                                    </p>
+                                    <p class="text-sm text-secondary">
+                                        <strong>Line 19:</strong> Emphasizes choosing the unconventional, less popular path
+                                    </p>
+                                </blockquote>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 class="text-lg font-semibold text-primary mb-4 flex items-center">
+                                <i class="fas fa-tools text-purple-500 mr-2"></i>
+                                Literary Techniques
+                            </h5>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h6 class="font-semibold text-primary mb-2">Irony</h6>
+                                    <p class="text-sm text-secondary">The roads were actually "really about the same," highlighting the subjective nature of choice</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h6 class="font-semibold text-primary mb-2">First Person Narrative</h6>
+                                    <p class="text-sm text-secondary">Personal perspective emphasizes individual agency and responsibility</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme Card 3: Regret and Reflection -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-orange-500 to-red-500 p-6">
+                        <h4 class="text-2xl font-playfair font-semibold text-white mb-2">Regret and Reflection</h4>
+                        <p class="text-orange-100">The contemplation of paths not taken and their potential outcomes</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="mb-8">
+                            <h5 class="text-lg font-semibold text-primary mb-4 flex items-center">
+                                <i class="fas fa-quote-left text-orange-500 mr-2"></i>
+                                Supporting Evidence
+                            </h5>
+                            <div class="space-y-4">
+                                <blockquote class="bg-highlight p-6 rounded-lg border-l-4 border-orange-500">
+                                    <p class="font-garamond text-lg text-primary italic mb-3">
+                                        "And sorry I could not travel both / And be one traveler"
+                                    </p>
+                                    <p class="text-sm text-secondary">
+                                        <strong>Line 2-3:</strong> Expresses regret about the limitation of choice
+                                    </p>
+                                </blockquote>
+                                <blockquote class="bg-highlight p-6 rounded-lg border-l-4 border-orange-500">
+                                    <p class="font-garamond text-lg text-primary italic mb-3">
+                                        "I shall be telling this with a sigh / Somewhere ages and ages hence"
+                                    </p>
+                                    <p class="text-sm text-secondary">
+                                        <strong>Line 16-17:</strong> Anticipates future reflection tinged with melancholy
+                                    </p>
+                                </blockquote>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 class="text-lg font-semibold text-primary mb-4 flex items-center">
+                                <i class="fas fa-tools text-orange-500 mr-2"></i>
+                                Literary Techniques
+                            </h5>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h6 class="font-semibold text-primary mb-2">Temporal Shift</h6>
+                                    <p class="text-sm text-secondary">Movement between present decision and future reflection creates depth</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h6 class="font-semibold text-primary mb-2">Mood</h6>
+                                    <p class="text-sm text-secondary">The "sigh" creates a wistful, contemplative atmosphere</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Theme Card 4: The Nature of Memory -->
+                <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                    <div class="bg-gradient-to-r from-green-500 to-teal-500 p-6">
+                        <h4 class="text-2xl font-playfair font-semibold text-white mb-2">The Nature of Memory</h4>
+                        <p class="text-green-100">How we reconstruct and narrativize our past decisions</p>
+                    </div>
+                    
+                    <div class="p-8">
+                        <div class="mb-8">
+                            <h5 class="text-lg font-semibold text-primary mb-4 flex items-center">
+                                <i class="fas fa-quote-left text-green-500 mr-2"></i>
+                                Supporting Evidence
+                            </h5>
+                            <div class="space-y-4">
+                                <blockquote class="bg-highlight p-6 rounded-lg border-l-4 border-green-500">
+                                    <p class="font-garamond text-lg text-primary italic mb-3">
+                                        "Though as for that the passing there / Had worn them really about the same"
+                                    </p>
+                                    <p class="text-sm text-secondary">
+                                        <strong>Line 9-10:</strong> Admits the roads were actually similar, contradicting earlier claims
+                                    </p>
+                                </blockquote>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h5 class="text-lg font-semibold text-primary mb-4 flex items-center">
+                                <i class="fas fa-tools text-green-500 mr-2"></i>
+                                Literary Techniques
+                            </h5>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h6 class="font-semibold text-primary mb-2">Unreliable Narrator</h6>
+                                    <p class="text-sm text-secondary">The speaker's account changes, suggesting how memory reshapes experience</p>
+                                </div>
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <h6 class="font-semibold text-primary mb-2">Paradox</h6>
+                                    <p class="text-sm text-secondary">The contradiction between "less traveled" and "about the same" creates complexity</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+
+                <!-- Analysis Summary -->
+                <div class="bg-gradient-to-br from-highlight to-gray-100 rounded-2xl p-8 mt-12">
+                    <h4 class="text-2xl font-playfair font-semibold text-primary mb-4 text-center">Analysis Summary</h4>
+                    <p class="text-secondary text-center max-w-3xl mx-auto leading-relaxed">
+                        Frost's "The Road Not Taken" masterfully explores the complexity of human decision-making through 
+                        layered themes of choice, individualism, regret, and memory. The poem's enduring appeal lies in its 
+                        sophisticated treatment of how we construct meaning from our life choices, even as it questions the 
+                        narratives we create about our past decisions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Analysis Interface -->
+
+    <!-- @COMPONENT: Features Section -->
+    <section class="py-16 bg-highlight">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h3 class="text-3xl font-playfair font-semibold text-primary mb-4">Powered by Advanced AI</h3>
+                <p class="text-secondary text-lg max-w-2xl mx-auto">
+                    Our sophisticated analysis engine combines natural language processing with literary scholarship
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="bg-accent text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-search text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-primary mb-2">Theme Identification</h4>
+                    <p class="text-secondary text-sm">AI identifies 3-4 major themes with precision and context</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-purple-500 text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-quote-right text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-primary mb-2">Quote Extraction</h4>
+                    <p class="text-secondary text-sm">Automatically finds relevant supporting evidence from the text</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-orange-500 text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-tools text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-primary mb-2">Literary Techniques</h4>
+                    <p class="text-secondary text-sm">Detects and explains metaphors, symbolism, and other devices</p>
+                </div>
+                
+                <div class="text-center">
+                    <div class="bg-green-500 text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                        <i class="fas fa-file-alt text-2xl"></i>
+                    </div>
+                    <h4 class="font-semibold text-primary mb-2">Detailed Reports</h4>
+                    <p class="text-secondary text-sm">Comprehensive analysis with clear explanations and examples</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- @END_COMPONENT: Features Section -->
+
+    <!-- @COMPONENT: Footer -->
+    <footer class="bg-primary text-white py-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fas fa-book-open text-accent text-2xl"></i>
+                        <h1 class="text-2xl font-playfair font-bold">LitAnalyzer</h1>
+                    </div>
+                    <p class="text-gray-300 mb-4 max-w-md">
+                        Unlock the depths of literature with AI-powered analysis. 
+                        Discover themes, techniques, and insights in any text.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fab fa-twitter text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fab fa-github text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-300 hover:text-white transition-colors">
+                            <i class="fab fa-linkedin text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Product</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white transition-colors">Features</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Pricing</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">API</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Documentation</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">Support</h4>
+                    <ul class="space-y-2 text-gray-300">
+                        <li><a href="#" class="hover:text-white transition-colors">Help Center</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Contact</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Privacy</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Terms</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-600 mt-8 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 LitAnalyzer. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+    <!-- @END_COMPONENT: Footer -->
+
+    <script>
+        (function() {
+            // Tab switching functionality
+            const textTab = document.getElementById('textTab');
+            const searchTab = document.getElementById('searchTab');
+            const textInput = document.getElementById('textInput');
+            const searchInput = document.getElementById('searchInput');
+
+            textTab.addEventListener('click', function() {
+                textTab.classList.add('bg-accent', 'text-white');
+                textTab.classList.remove('bg-highlight', 'text-secondary');
+                searchTab.classList.add('bg-highlight', 'text-secondary');
+                searchTab.classList.remove('bg-accent', 'text-white');
+                
+                textInput.classList.remove('hidden');
+                searchInput.classList.add('hidden');
+            });
+
+            searchTab.addEventListener('click', function() {
+                searchTab.classList.add('bg-accent', 'text-white');
+                searchTab.classList.remove('bg-highlight', 'text-secondary');
+                textTab.classList.add('bg-highlight', 'text-secondary');
+                textTab.classList.remove('bg-accent', 'text-white');
+                
+                searchInput.classList.remove('hidden');
+                textInput.classList.add('hidden');
+            });
+
+            // Smooth scrolling for navigation
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Mock analysis functionality
+            document.querySelector('[data-event="click:startAnalysis"]').addEventListener('click', function() {
+                // Show loading state
+                this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Analyzing...';
+                this.disabled = true;
+                
+                // Simulate analysis delay
+                setTimeout(() => {
+                    // Scroll to results
+                    document.getElementById('analysisResults').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                    
+                    // Reset button
+                    this.innerHTML = '<i class="fas fa-analytics mr-2"></i>Analyze Literature';
+                    this.disabled = false;
+                }, 2000);
+            });
+
+            // "Start Analyzing" button scroll functionality
+            document.querySelector('[data-event="click:scrollToAnalyzer"]').addEventListener('click', function() {
+                document.getElementById('analyze').scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
